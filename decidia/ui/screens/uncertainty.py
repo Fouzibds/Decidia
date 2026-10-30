@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Iterable
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QFont, QPainterPath, QPen, QPolygonF
 from PySide6.QtWidgets import (
     QComboBox,
-    QDoubleSpinBox,
     QGraphicsScene,
     QGraphicsView,
     QHBoxLayout,
@@ -54,7 +52,7 @@ _NODE_LABELS = {
     NodeKind.CHANCE: "Hasard",
     NodeKind.TERMINAL: "Terminal",
 }
-_LEVEL_WIDTH = 190
+_LEVEL_WIDTH = 250
 _LEAF_HEIGHT = 64
 
 
@@ -424,10 +422,8 @@ class UncertaintyScreen(StepScreen):
         panel.body.addWidget(self.nodes)
         self.node_label = QLineEdit()
         self.node_payoff = QLineEdit()
-        self.node_probability = QDoubleSpinBox()
-        self.node_probability.setRange(-1, 2)
-        self.node_probability.setDecimals(3)
-        self.node_probability.setSingleStep(0.05)
+        self.node_probability = QLineEdit()
+        self.node_probability.setPlaceholderText("Vide pour une branche de décision")
         panel.body.addWidget(Field("Libellé", self.node_label))
         panel.body.addWidget(Field("Gain (nœud terminal)", self.node_payoff))
         panel.body.addWidget(Field("Probabilité de la branche", self.node_probability))
@@ -490,8 +486,7 @@ class UncertaintyScreen(StepScreen):
             return
         node.label = self.node_label.text().strip()
         node.payoff = parse_french(self.node_payoff.text())
-        probability = self.node_probability.value()
-        node.probability = None if math.isclose(probability, -1) else probability
+        node.probability = parse_french(self.node_probability.text())
         self.service.set_decision_tree(self._tree())
 
     def solve(self) -> None:
@@ -515,7 +510,9 @@ class UncertaintyScreen(StepScreen):
             return
         self.node_label.setText(node.label)
         self.node_payoff.setText("" if node.payoff is None else format_number(node.payoff))
-        self.node_probability.setValue(-1 if node.probability is None else node.probability)
+        self.node_probability.setText(
+            "" if node.probability is None else format_number(node.probability)
+        )
 
     def _fill_nodes(self) -> None:
         selected = self.nodes.currentItem()

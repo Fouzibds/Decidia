@@ -668,6 +668,7 @@ def test_uncertainty_screen_tree_editor(qtbot, window: MainWindow) -> None:
     assert screen.tree_message.count() == 1
     terminal = screen.nodes.topLevelItem(0).child(0)
     screen.nodes.setCurrentItem(terminal)
+    assert screen.node_probability.text() == ""
     screen.node_payoff.setText("7")
     screen.save_node()
     window.refresh_all()
@@ -676,6 +677,20 @@ def test_uncertainty_screen_tree_editor(qtbot, window: MainWindow) -> None:
     screen.nodes.setCurrentItem(screen.nodes.topLevelItem(0).child(0))
     screen.remove_node()
     assert service.project.decision_tree.root.children == []
+
+
+def test_branch_probability_is_edited_as_text(qtbot, window: MainWindow) -> None:
+    service = window.service
+    service.new_from_template("incertitude")
+    window.navigate(9)
+    screen = window.screens[9]
+    screen.tabs.setCurrentIndex(1)
+    leaf = screen.nodes.topLevelItem(0).child(0).child(0)
+    screen.nodes.setCurrentItem(leaf)
+    assert screen.node_probability.text() == "0,6"
+    screen.node_probability.setText("0,5")
+    screen.save_node()
+    assert service.validation.by_code("E17")
 
 
 def test_template_tree_is_solved_and_drawn(qtbot, window: MainWindow) -> None:

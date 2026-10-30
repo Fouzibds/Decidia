@@ -91,6 +91,8 @@ class MatrixScreen(Screen):
         self.status_area = QVBoxLayout()
         panel.body.addLayout(self.status_area)
         self.issues = QListWidget()
+        self.issues.setWordWrap(True)
+        self.issues.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.issues.itemClicked.connect(self._go_to_issue)
         self.issues.itemActivated.connect(self._go_to_issue)
         panel.body.addWidget(self.issues, 1)
