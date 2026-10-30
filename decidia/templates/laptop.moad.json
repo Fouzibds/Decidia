@@ -1,0 +1,193 @@
+{
+  "format": "decidia-project",
+  "schema_version": 1,
+  "project": {
+    "id": "c29bceb3922945b3b5b1911b7ecddfc8",
+    "name": "Choix d'un PC portable",
+    "description": "Équipement d'une équipe d'ingénieurs. Données illustratives.",
+    "decision_maker": "Responsable informatique",
+    "alternative_label": "Ordinateur",
+    "created_at": "2026-10-30T14:15:32.767702+01:00",
+    "modified_at": "2026-10-30T14:15:32.768099+01:00",
+    "alternatives": [
+      {
+        "id": "A1",
+        "name": "Modèle Atlas 14",
+        "description": "Ultraportable",
+        "active": true
+      },
+      {
+        "id": "A2",
+        "name": "Modèle Sahara 15",
+        "description": "Polyvalent",
+        "active": true
+      },
+      {
+        "id": "A3",
+        "name": "Modèle Titan 16",
+        "description": "Station mobile",
+        "active": true
+      },
+      {
+        "id": "A4",
+        "name": "Modèle Oasis 14",
+        "description": "Entrée de gamme",
+        "active": true
+      },
+      {
+        "id": "A5",
+        "name": "Modèle Djurdjura 15",
+        "description": "Performance",
+        "active": true
+      }
+    ],
+    "criteria": [
+      {
+        "id": "C1",
+        "name": "Prix",
+        "unit": "DA",
+        "direction": "min",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": 0.0,
+        "upper_bound": null,
+        "description": ""
+      },
+      {
+        "id": "C2",
+        "name": "Processeur",
+        "unit": "score",
+        "direction": "max",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": 0.0,
+        "upper_bound": null,
+        "description": ""
+      },
+      {
+        "id": "C3",
+        "name": "RAM",
+        "unit": "Go",
+        "direction": "max",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": 0.0,
+        "upper_bound": null,
+        "description": ""
+      },
+      {
+        "id": "C4",
+        "name": "Stockage",
+        "unit": "Go",
+        "direction": "max",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": 0.0,
+        "upper_bound": null,
+        "description": ""
+      },
+      {
+        "id": "C5",
+        "name": "Autonomie",
+        "unit": "h",
+        "direction": "max",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": 0.0,
+        "upper_bound": null,
+        "description": ""
+      },
+      {
+        "id": "C6",
+        "name": "Poids",
+        "unit": "kg",
+        "direction": "min",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": 0.0,
+        "upper_bound": null,
+        "description": ""
+      }
+    ],
+    "matrix": {
+      "alternatives": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "criteria": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "values": [
+        [
+          185000.0,
+          15800.0,
+          16.0,
+          512.0,
+          14.0,
+          1.3
+        ],
+        [
+          142000.0,
+          13200.0,
+          16.0,
+          512.0,
+          10.0,
+          1.7
+        ],
+        [
+          268000.0,
+          24500.0,
+          32.0,
+          1024.0,
+          7.0,
+          2.4
+        ],
+        [
+          98000.0,
+          9100.0,
+          8.0,
+          256.0,
+          9.0,
+          1.6
+        ],
+        [
+          214000.0,
+          20300.0,
+          32.0,
+          1024.0,
+          9.0,
+          2.0
+        ]
+      ]
+    },
+    "weight_sets": [
+      {
+        "id": "W1",
+        "name": "Poids principaux",
+        "method": "direct",
+        "weights": {
+          "C1": 0.3,
+          "C2": 0.25,
+          "C3": 0.15,
+          "C4": 0.1,
+          "C5": 0.1,
+          "C6": 0.1
+        },
+        "ahp_matrix": null,
+        "consistency_ratio": null
+      }
+    ],
+    "active_weight_set": "W1",
+    "method_configs": [],
+    "payoff_matrix": null,
+    "decision_tree": null
+  }
+}

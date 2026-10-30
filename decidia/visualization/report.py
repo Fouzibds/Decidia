@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import io
+from collections.abc import Collection
 from datetime import datetime
+from enum import Enum, auto
 from pathlib import Path
 from typing import Final
 from xml.sax.saxutils import escape
@@ -44,6 +46,16 @@ _PAGE_WIDTH: Final = A4[0] - 4 * cm
 _MAX_TABLE_COLUMNS: Final = 9
 
 
+class ReportSection(Enum):
+    """Parties du rapport que l'utilisateur peut choisir."""
+
+    SUMMARY = auto()
+    DATA = auto()
+    DETAILS = auto()
+    ROBUSTNESS = auto()
+    UNCERTAINTY = auto()
+
+
 def _register_fonts() -> None:
     """Utilise DejaVu, fournie par Matplotlib, pour les lettres grecques et les exposants."""
     if _FONT in pdfmetrics.getRegisteredFontNames():
@@ -62,9 +74,15 @@ def _text(value: TableCell) -> str:
 class ReportBuilder:
     """Compose le rapport à partir de ce que contient le bundle."""
 
-    def __init__(self, bundle: AnalysisBundle, palette: ChartPalette) -> None:
+    def __init__(
+        self,
+        bundle: AnalysisBundle,
+        palette: ChartPalette,
+        sections: Collection[ReportSection] | None = None,
+    ) -> None:
         _register_fonts()
         self._bundle = bundle
+        self._sections = set(ReportSection) if sections is None else set(sections)
         self._palette = palette
         self._title = ParagraphStyle(
             "Title", fontName=_FONT_BOLD, fontSize=22, leading=28, textColor=palette.text
@@ -112,8 +130,19 @@ class ReportBuilder:
 
     def story(self) -> list:
         """Renvoie les éléments du rapport, dans l'ordre."""
-        story = self._cover() + self._problem() + self._recommendation()
-        story += self._comparison() + self._robustness() + self._uncertainty() + self._details()
+        wanted = self._sections
+        story = self._cover()
+        if ReportSection.SUMMARY in wanted:
+            story += self._recommendation()
+        if ReportSection.DATA in wanted:
+            story += self._problem()
+        story += self._comparison()
+        if ReportSection.ROBUSTNESS in wanted:
+            story += self._robustness()
+        if ReportSection.UNCERTAINTY in wanted:
+            story += self._uncertainty()
+        if ReportSection.DETAILS in wanted:
+            story += self._details()
         return story
 
     def _footer(self, canvas, document) -> None:
@@ -330,3 +359,21 @@ class ReportBuilder:
         inches_wide, inches_high = figure.get_size_inches()
         drawn = _PAGE_WIDTH * width
         return Image(io.BytesIO(data), width=drawn, height=drawn * inches_high / inches_wide)
+
+
+def chart_images(bundle: AnalysisBundle, palette: ChartPalette) -> dict[str, bytes]:
+    """Rend les graphiques disponibles en PNG, à résolution double."""
+    images: dict[str, bytes] = {}
+    highlight = bundle.recommendation.alternative_id if bundle.recommendation else None
+    for result in bundle.results.values():
+        images[f"scores_{result.method}"] = figure_to_png(score_bars(result, palette, highlight))
+    if bundle.comparison is not None:
+        images["rangs"] = figure_to_png(rank_heatmap(bundle.comparison, palette))
+        images["spearman"] = figure_to_png(correlation_heatmap(bundle.comparison, palette))
+        if bundle.monte_carlo is not None:
+            images["acceptabilite"] = figure_to_png(
+                acceptability_heatmap(
+                    bundle.monte_carlo, bundle.comparison.alternative_names, palette
+                )
+            )
+    return images

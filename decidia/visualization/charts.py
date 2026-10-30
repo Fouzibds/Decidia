@@ -9,6 +9,7 @@ portent aussi l'identité.
 from __future__ import annotations
 
 import io
+import textwrap
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
@@ -16,16 +17,17 @@ from typing import Final
 import numpy as np
 from matplotlib.colors import ListedColormap
 from matplotlib.figure import Figure
+from matplotlib.ticker import FuncFormatter
 from numpy.typing import NDArray
 
 from decidia.core.analysis import ComparisonResult, MonteCarloResult, WeightSweep
 from decidia.core.problem import DecisionProblem, FloatArray
 from decidia.models.results import MethodResult
 
-FONT_FAMILY: Final = ["Inter", "Segoe UI", "DejaVu Sans"]
 _MARKERS: Final = ("o", "s", "^", "D", "v", "P", "X", "*")
 _MAX_LABELLED_LINES: Final = 8
 _DPI: Final = 100
+_RADAR_LABEL_WIDTH: Final = 14
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +62,10 @@ class ChartPalette:
         )
 
 
+def _french_tick(value: float, _position: float) -> str:
+    return f"{value:g}".replace(".", ",").replace("-", "\u2212")
+
+
 def _figure(palette: ChartPalette, width: float, height: float) -> Figure:
     figure = Figure(
         figsize=(width, height),
@@ -80,8 +86,6 @@ def _style_axes(axes, palette: ChartPalette, grid_axis: str = "y") -> None:
     axes.tick_params(colors=palette.axis, labelsize=9, length=0)
     axes.grid(axis=grid_axis, color=palette.grid, linewidth=1)
     axes.set_axisbelow(True)
-    for label in (*axes.get_xticklabels(), *axes.get_yticklabels()):
-        label.set_fontfamily(FONT_FAMILY)
 
 
 def score_bars(result: MethodResult, palette: ChartPalette, highlight: str | None = None) -> Figure:
@@ -116,6 +120,7 @@ def score_bars(result: MethodResult, palette: ChartPalette, highlight: str | Non
         fontsize=9,
     )
     axes.margins(x=0.16)
+    axes.xaxis.set_major_formatter(FuncFormatter(_french_tick))
     _style_axes(axes, palette, "x")
     return figure
 
@@ -130,7 +135,7 @@ def radar(
     count = len(problem.criterion_names)
     angles = np.linspace(0, 2 * np.pi, count, endpoint=False)
     closed = np.concatenate((angles, angles[:1]))
-    figure = _figure(palette, 5.2, 4.2)
+    figure = _figure(palette, 4.2, 4.6)
     axes = figure.add_subplot(projection="polar")
     axes.set_facecolor(palette.surface)
     axes.set_theta_offset(np.pi / 2)
@@ -150,12 +155,17 @@ def radar(
         )
         if chosen:
             axes.fill(closed, values, color=palette.accent, alpha=0.15)
-    axes.set_xticks(angles, problem.criterion_names, color=palette.axis, fontsize=9)
+    labels = [
+        textwrap.fill(name, _RADAR_LABEL_WIDTH, break_long_words=False)
+        for name in problem.criterion_names
+    ]
+    axes.set_xticks(angles, labels, color=palette.axis, fontsize=8)
+    axes.tick_params(axis="x", pad=8)
     axes.set_yticks([0.25, 0.5, 0.75, 1.0], [])
     axes.set_ylim(0, max(1.0, float(matrix.max())))
     axes.spines["polar"].set_color(palette.grid)
     axes.grid(color=palette.grid)
-    legend = axes.legend(loc="upper left", bbox_to_anchor=(1.05, 1.05), frameon=False, fontsize=9)
+    legend = figure.legend(loc="outside lower center", ncol=2, frameon=False, fontsize=8)
     for text in legend.get_texts():
         text.set_color(palette.text)
     return figure
@@ -209,16 +219,12 @@ def sensitivity_curves(
     axes.set_ylim(len(names) + 0.5, 0.5)
     axes.set_yticks(range(1, len(names) + 1))
     axes.set_xlim(0, 1)
+    axes.xaxis.set_major_formatter(FuncFormatter(_french_tick))
     axes.set_xlabel(f"Poids du critère {sweep.criterion_name}", color=palette.axis, fontsize=9)
     axes.set_ylabel("Rang", color=palette.axis, fontsize=9)
     _style_axes(axes, palette, "y")
     if len(names) <= _MAX_LABELLED_LINES:
-        legend = axes.legend(
-            loc="center left",
-            bbox_to_anchor=(1.01, 0.5),
-            frameon=False,
-            fontsize=9,
-        )
+        legend = figure.legend(loc="outside right center", frameon=False, fontsize=9)
         for text in legend.get_texts():
             text.set_color(palette.text)
     return figure

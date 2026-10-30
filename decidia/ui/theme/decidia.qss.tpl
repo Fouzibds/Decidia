@@ -6,7 +6,7 @@ QWidget {
     color: @color.text.primary;
 }
 
-QMainWindow, QWidget#Page, QDialog {
+QMainWindow, QWidget#Page, QDialog, QTabWidget > QStackedWidget > QWidget {
     background: @color.bg.app;
 }
 
@@ -87,8 +87,6 @@ QLabel[type="mono"] {
 #Sidebar {
     background: @color.sidebar.bg;
     border-right: 1px solid @color.sidebar.border;
-    min-width: @size.sidebar.collapsed;
-    max-width: @size.sidebar.expanded;
 }
 
 #Sidebar QLabel {
@@ -161,6 +159,14 @@ QStatusBar {
 
 QStatusBar::item {
     border: none;
+}
+
+QStatusBar QPushButton, QStatusBar QPushButton:focus {
+    min-height: 20px;
+    max-height: 20px;
+    padding: 0 4px;
+    border: none;
+    font-size: @font.size.small;
 }
 
 QMenuBar {
@@ -373,6 +379,12 @@ QPushButton[variant="segment"]:checked {
     font-weight: @font.weight.semibold;
 }
 
+QPushButton[variant="segment"][size="sm"] {
+    min-height: 22px;
+    max-height: 22px;
+    padding: 0 4px;
+}
+
 QPushButton[variant="direction"] {
     min-width: 48px;
     max-width: 48px;
@@ -442,6 +454,37 @@ QComboBox[state="warning"], QTextEdit[state="warning"], QPlainTextEdit[state="wa
     border-color: @color.status.warning.fg;
 }
 
+QComboBox::drop-down {
+    width: 26px;
+    border: none;
+    background: transparent;
+}
+
+QComboBox::down-arrow {
+    width: 16px;
+    height: 16px;
+    image: url(__THEME_ASSETS__/chevron-down.svg);
+}
+
+QSpinBox::up-button, QDoubleSpinBox::up-button,
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    width: 22px;
+    border: none;
+    background: transparent;
+}
+
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
+    width: 12px;
+    height: 12px;
+    image: url(__THEME_ASSETS__/chevron-up.svg);
+}
+
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
+    width: 12px;
+    height: 12px;
+    image: url(__THEME_ASSETS__/chevron-down.svg);
+}
+
 QComboBox QAbstractItemView {
     padding: @space.1;
     border: 1px solid @color.border.default;
@@ -469,9 +512,23 @@ QCheckBox::indicator {
     background: @color.bg.surface;
 }
 
-QCheckBox::indicator:checked, QCheckBox::indicator:indeterminate {
+QCheckBox::indicator:checked, QCheckBox::indicator:indeterminate,
+QTableView::indicator:checked {
     border-color: @color.text.primary;
     background: @color.text.primary;
+    image: url(__THEME_ASSETS__/check.svg);
+}
+
+QCheckBox::indicator:indeterminate {
+    image: url(__THEME_ASSETS__/minus.svg);
+}
+
+QTableView::indicator {
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid @color.border.control;
+    border-radius: @radius.sm;
+    background: @color.bg.surface;
 }
 
 QCheckBox::indicator:disabled {
@@ -534,8 +591,8 @@ QTabBar {
 }
 
 QTabBar::tab {
-    height: 34px;
-    margin-right: 20px;
+    height: 38px;
+    margin-right: 24px;
     padding: 0;
     border: none;
     border-bottom: 2px solid transparent;
@@ -715,4 +772,112 @@ QToolTip {
     background: @color.tooltip.bg;
     color: @color.tooltip.text;
     font-size: @font.size.small;
+}
+
+/* Coquille et écrans */
+
+QLabel[role="kbd"] {
+    padding: 0 5px;
+    border: 1px solid @color.border.default;
+    border-radius: @radius.sm;
+    color: @color.text.muted;
+    font-size: @font.size.overline;
+}
+
+#Sidebar QLabel#Brand {
+    color: @color.sidebar.text;
+    font-size: 17px;
+    font-weight: @font.weight.semibold;
+}
+
+#Sidebar QPushButton[role="nav"][state="error"] {
+    color: @color.sidebar.text-secondary;
+}
+
+QFrame[role="panel"] {
+    background: @color.bg.surface-alt;
+    border: 1px solid @color.border.default;
+    border-radius: @radius.md;
+}
+
+QFrame[role="info"] {
+    background: @color.bg.surface-alt;
+    border-radius: @radius.md;
+}
+
+QFrame[role="dashed"] {
+    background: transparent;
+    border: 1px dashed @color.border.strong;
+    border-radius: @radius.lg;
+}
+
+QFrame[role="hero"] {
+    background: @color.accent.decision-subtle;
+    border: 1px solid @color.accent.decision-border;
+    border-left: 4px solid @color.accent.decision;
+    border-radius: @radius.lg;
+}
+
+QFrame[role="tile"] {
+    background: @color.accent.decision;
+    border-radius: @radius.lg;
+}
+
+QFrame[role="tile"] QLabel {
+    color: @color.text.on-accent;
+}
+
+QFrame[role="clickable"] {
+    background: @color.bg.surface;
+    border: 1px solid @color.border.default;
+    border-radius: @radius.lg;
+}
+
+QFrame[role="clickable"]:hover {
+    background: @color.bg.hover;
+}
+
+QLabel[state="error"] {
+    color: @color.status.error.fg;
+}
+
+QLabel[state="warning"] {
+    color: @color.status.warning.fg;
+}
+
+QLabel[state="success"] {
+    color: @color.status.success.fg;
+}
+
+QListWidget {
+    border: none;
+    background: transparent;
+    outline: none;
+}
+
+QListWidget::item {
+    padding: @space.2;
+    border-bottom: 1px solid @color.border.subtle;
+}
+
+QListWidget::item:selected {
+    background: @color.bg.selected;
+    color: @color.text.primary;
+}
+
+QTreeWidget {
+    border: none;
+    background: transparent;
+    outline: none;
+}
+
+QTreeWidget::item:selected {
+    background: @color.bg.selected;
+    color: @color.text.primary;
+}
+
+QGraphicsView {
+    border: 1px solid @color.border.default;
+    border-radius: @radius.md;
+    background: @color.bg.surface-alt;
 }

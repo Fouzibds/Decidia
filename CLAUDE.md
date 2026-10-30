@@ -59,5 +59,5 @@ Sous Linux, remplacer `.venv/Scripts/python` par `.venv/bin/python`.
 
 ## État du projet
 
-Étape 1 terminée : socle, thème, modèle, persistance JSON, validateur E01 à E18. Les méthodes de
-calcul et l'interface ne démarrent qu'après validation explicite de l'équipe.
+Voir `docs/PROGRESS.md` (avancement) et `docs/DECISIONS.md` (choix à valider). Les tests d'interface
+tournent sans affichage (`QT_QPA_PLATFORM=offscreen`).

@@ -1,12 +1,28 @@
-"""Point d'entrée de Decidia ; l'interface arrive dans une étape ultérieure."""
+"""Point d'entrée de Decidia."""
 
 from __future__ import annotations
 
+import logging
+import sys
 
-def main() -> None:
+from PySide6.QtWidgets import QApplication
+
+from decidia.ui.main_window import MainWindow
+from decidia.ui.theme.manager import ThemeManager
+
+
+def main() -> int:
     """Lance l'application."""
-    raise SystemExit("L'interface de Decidia n'est pas encore implémentée.")
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s : %(message)s")
+    application = QApplication(sys.argv)
+    application.setApplicationName("Decidia")
+    application.setOrganizationName("Decidia")
+    theme = ThemeManager("light")
+    theme.apply()
+    window = MainWindow(theme=theme)
+    window.show()
+    return application.exec()
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

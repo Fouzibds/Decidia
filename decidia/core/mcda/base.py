@@ -38,6 +38,8 @@ class MCDAMethod(ABC):
     summary: ClassVar[str]
     default_normalization: ClassVar[NormalizationTechnique | None] = None
     parameters: ClassVar[tuple[ParameterSpec, ...]] = ()
+    uses_criterion_settings: ClassVar[bool] = False
+    uses_alternative_comparisons: ClassVar[bool] = False
 
     def default_config(self) -> MethodConfig:
         """Renvoie la configuration par défaut de la méthode."""

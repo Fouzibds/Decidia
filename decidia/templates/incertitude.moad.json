@@ -1,0 +1,224 @@
+{
+  "format": "decidia-project",
+  "schema_version": 1,
+  "project": {
+    "id": "00d0ee1d89ad4ac797d70fdb5316b2c8",
+    "name": "Fournisseur face à une demande incertaine",
+    "description": "Gains nets sur 3 ans selon quatre états de la nature. Données illustratives.",
+    "decision_maker": "Direction générale",
+    "alternative_label": "Fournisseur",
+    "created_at": "2026-10-30T14:15:33.053488+01:00",
+    "modified_at": "2026-10-30T14:15:33.053858+01:00",
+    "alternatives": [
+      {
+        "id": "A1",
+        "name": "Atlas Mécanique",
+        "description": "Volumes élevés",
+        "active": true
+      },
+      {
+        "id": "A2",
+        "name": "Tassili Précision",
+        "description": "Haute qualité",
+        "active": true
+      },
+      {
+        "id": "A3",
+        "name": "Numidia Industrie",
+        "description": "Bas coûts",
+        "active": true
+      },
+      {
+        "id": "A4",
+        "name": "Hoggar Composants",
+        "description": "Spécialiste",
+        "active": true
+      }
+    ],
+    "criteria": [
+      {
+        "id": "C1",
+        "name": "Prix unitaire",
+        "unit": "DA",
+        "direction": "min",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": 0.0,
+        "upper_bound": null,
+        "description": ""
+      },
+      {
+        "id": "C2",
+        "name": "Fiabilité",
+        "unit": "%",
+        "direction": "max",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": null,
+        "upper_bound": null,
+        "description": ""
+      }
+    ],
+    "matrix": {
+      "alternatives": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "criteria": [
+        "C1",
+        "C2"
+      ],
+      "values": [
+        [
+          2180.0,
+          94.0
+        ],
+        [
+          2460.0,
+          98.0
+        ],
+        [
+          2050.0,
+          90.0
+        ],
+        [
+          2320.0,
+          96.0
+        ]
+      ]
+    },
+    "weight_sets": [
+      {
+        "id": "W1",
+        "name": "Poids principaux",
+        "method": "direct",
+        "weights": {
+          "C1": 0.5,
+          "C2": 0.5
+        },
+        "ahp_matrix": null,
+        "consistency_ratio": null
+      }
+    ],
+    "active_weight_set": "W1",
+    "method_configs": [
+      {
+        "method": "hurwicz",
+        "normalization": null,
+        "params": {
+          "alpha": 0.6
+        }
+      }
+    ],
+    "payoff_matrix": {
+      "alternatives": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ],
+      "states": [
+        "Demande forte",
+        "Demande moyenne",
+        "Demande faible",
+        "Rupture d'approvisionnement"
+      ],
+      "values": [
+        [
+          48.0,
+          26.0,
+          8.0,
+          -14.0
+        ],
+        [
+          42.0,
+          30.0,
+          14.0,
+          -4.0
+        ],
+        [
+          60.0,
+          24.0,
+          -6.0,
+          -28.0
+        ],
+        [
+          36.0,
+          25.0,
+          16.0,
+          2.0
+        ]
+      ],
+      "kind": "gain",
+      "probabilities": [
+        0.3,
+        0.4,
+        0.2,
+        0.1
+      ]
+    },
+    "decision_tree": {
+      "root": {
+        "id": "N1",
+        "kind": "decision",
+        "label": "Choix du fournisseur",
+        "payoff": null,
+        "probability": null,
+        "children": [
+          {
+            "id": "N2",
+            "kind": "chance",
+            "label": "Tassili Précision",
+            "payoff": null,
+            "probability": null,
+            "children": [
+              {
+                "id": "N10",
+                "kind": "terminal",
+                "label": "Marché porteur",
+                "payoff": 42.0,
+                "probability": 0.6,
+                "children": []
+              },
+              {
+                "id": "N11",
+                "kind": "terminal",
+                "label": "Marché atone",
+                "payoff": 12.0,
+                "probability": 0.4,
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "N3",
+            "kind": "chance",
+            "label": "Numidia Industrie",
+            "payoff": null,
+            "probability": null,
+            "children": [
+              {
+                "id": "N20",
+                "kind": "terminal",
+                "label": "Marché porteur",
+                "payoff": 60.0,
+                "probability": 0.6,
+                "children": []
+              },
+              {
+                "id": "N21",
+                "kind": "terminal",
+                "label": "Marché atone",
+                "payoff": -14.0,
+                "probability": 0.4,
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

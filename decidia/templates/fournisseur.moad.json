@@ -1,0 +1,280 @@
+{
+  "format": "decidia-project",
+  "schema_version": 1,
+  "project": {
+    "id": "1edbbbb1bd4641e9be15602c1813ae33",
+    "name": "Choix du fournisseur stratégique",
+    "description": "Sélection d'un fournisseur de pièces mécaniques. Données illustratives.",
+    "decision_maker": "Direction des achats",
+    "alternative_label": "Fournisseur",
+    "created_at": "2026-10-30T14:15:32.766045+01:00",
+    "modified_at": "2026-10-30T14:15:32.766724+01:00",
+    "alternatives": [
+      {
+        "id": "A1",
+        "name": "Atlas Mécanique",
+        "description": "Sous-traitant national",
+        "active": true
+      },
+      {
+        "id": "A2",
+        "name": "Tassili Précision",
+        "description": "PME certifiée",
+        "active": true
+      },
+      {
+        "id": "A3",
+        "name": "Numidia Industrie",
+        "description": "Grand groupe",
+        "active": true
+      },
+      {
+        "id": "A4",
+        "name": "Medjerda Fournitures",
+        "description": "Importateur",
+        "active": true
+      },
+      {
+        "id": "A5",
+        "name": "Hoggar Composants",
+        "description": "Fabricant spécialisé",
+        "active": true
+      }
+    ],
+    "criteria": [
+      {
+        "id": "C1",
+        "name": "Prix unitaire",
+        "unit": "DA",
+        "direction": "min",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": 0.0,
+        "upper_bound": null,
+        "description": ""
+      },
+      {
+        "id": "C2",
+        "name": "Taux de défauts",
+        "unit": "%",
+        "direction": "min",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": 0.0,
+        "upper_bound": 100.0,
+        "description": ""
+      },
+      {
+        "id": "C3",
+        "name": "Délai de livraison",
+        "unit": "jours",
+        "direction": "min",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": 0.0,
+        "upper_bound": null,
+        "description": ""
+      },
+      {
+        "id": "C4",
+        "name": "Livraisons à l'heure",
+        "unit": "%",
+        "direction": "max",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": 0.0,
+        "upper_bound": 100.0,
+        "description": ""
+      },
+      {
+        "id": "C5",
+        "name": "Capacité de production",
+        "unit": "unités/mois",
+        "direction": "max",
+        "kind": "quantitative",
+        "scale": null,
+        "lower_bound": null,
+        "upper_bound": null,
+        "description": ""
+      },
+      {
+        "id": "C6",
+        "name": "Service après-vente",
+        "unit": "",
+        "direction": "max",
+        "kind": "qualitative",
+        "scale": [
+          {
+            "label": "Très faible",
+            "value": 1.0
+          },
+          {
+            "label": "Faible",
+            "value": 2.0
+          },
+          {
+            "label": "Moyen",
+            "value": 3.0
+          },
+          {
+            "label": "Bon",
+            "value": 4.0
+          },
+          {
+            "label": "Excellent",
+            "value": 5.0
+          }
+        ],
+        "lower_bound": null,
+        "upper_bound": null,
+        "description": ""
+      },
+      {
+        "id": "C7",
+        "name": "Certification ISO / RSE",
+        "unit": "",
+        "direction": "max",
+        "kind": "qualitative",
+        "scale": [
+          {
+            "label": "Très faible",
+            "value": 1.0
+          },
+          {
+            "label": "Faible",
+            "value": 2.0
+          },
+          {
+            "label": "Moyen",
+            "value": 3.0
+          },
+          {
+            "label": "Bon",
+            "value": 4.0
+          },
+          {
+            "label": "Excellent",
+            "value": 5.0
+          }
+        ],
+        "lower_bound": null,
+        "upper_bound": null,
+        "description": ""
+      }
+    ],
+    "matrix": {
+      "alternatives": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "criteria": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "values": [
+        [
+          2180.0,
+          1.8,
+          12.0,
+          94.0,
+          12500.0,
+          "Bon",
+          "Bon"
+        ],
+        [
+          2460.0,
+          0.7,
+          9.0,
+          98.0,
+          9800.0,
+          "Excellent",
+          "Excellent"
+        ],
+        [
+          2050.0,
+          2.6,
+          15.0,
+          90.0,
+          20000.0,
+          "Moyen",
+          "Bon"
+        ],
+        [
+          1890.0,
+          4.1,
+          21.0,
+          85.0,
+          16000.0,
+          "Faible",
+          "Moyen"
+        ],
+        [
+          2320.0,
+          1.2,
+          11.0,
+          96.0,
+          8500.0,
+          "Bon",
+          "Excellent"
+        ]
+      ]
+    },
+    "weight_sets": [
+      {
+        "id": "W1",
+        "name": "Poids principaux",
+        "method": "direct",
+        "weights": {
+          "C1": 0.25,
+          "C2": 0.2,
+          "C3": 0.15,
+          "C4": 0.15,
+          "C5": 0.1,
+          "C6": 0.1,
+          "C7": 0.05
+        },
+        "ahp_matrix": null,
+        "consistency_ratio": null
+      }
+    ],
+    "active_weight_set": "W1",
+    "method_configs": [
+      {
+        "method": "promethee",
+        "normalization": null,
+        "params": {
+          "criteria": {
+            "C1": {
+              "function": "linear",
+              "q": 50,
+              "p": 300
+            },
+            "C2": {
+              "function": "v_shape",
+              "p": 2
+            },
+            "C5": {
+              "function": "gaussian",
+              "s": 4000
+            }
+          }
+        }
+      },
+      {
+        "method": "saw",
+        "normalization": "min_max",
+        "params": {}
+      }
+    ],
+    "payoff_matrix": null,
+    "decision_tree": null
+  }
+}

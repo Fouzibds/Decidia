@@ -23,6 +23,15 @@ def test_no_token_is_left_unresolved(theme: str) -> None:
     assert "@" not in build_qss.build_theme(theme)
 
 
+@pytest.mark.parametrize("theme", THEMES)
+def test_every_stylesheet_image_exists(theme: str) -> None:
+    content = build_qss.stylesheet(theme)
+    assert build_qss.ASSETS_PLACEHOLDER not in content
+    paths = re.findall(r"url\((.+?)\)", content)
+    assert paths
+    assert all(Path(item).is_file() for item in paths)
+
+
 def test_themes_define_the_same_tokens() -> None:
     assert set(LIGHT) == set(DARK)
 

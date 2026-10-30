@@ -31,6 +31,7 @@ class AHPMethod(MCDAMethod):
     label = "AHP"
     summary = "Priorités issues de comparaisons par paires ; adapté à peu de critères."
     default_normalization: ClassVar[NormalizationTechnique] = NormalizationTechnique.SUM
+    uses_alternative_comparisons = True
     parameters = (
         ParameterSpec(
             "mode",

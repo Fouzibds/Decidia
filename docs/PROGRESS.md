@@ -13,7 +13,15 @@ Règle : une étape n'est terminée que si toute la suite pytest passe et qu'ell
 | 9 | PROMETHEE II | Fait |
 | 10 | Comparaison et classement global | Fait |
 | 11 | Sensibilité, Monte-Carlo, recommandation | Fait |
-| 12a | ProjectService, import, export | En cours |
-| 12b | Interface PySide6 | À faire |
-| 12c | Modèles de projet et jeu D | À faire |
-| 12d | Scénario de démonstration sur les 3 jeux | À faire |
+| 12a | ProjectService, import, export | Fait |
+| 12b | Interface PySide6 | Fait |
+| 12c | Modèles de projet et jeu D | Fait |
+| 12d | Scénario de démonstration sur les 3 jeux | Fait |
+
+## Points connus
+
+- Le processus pytest quitte par `os._exit` en fin de session (voir `tests/conftest.py`) : la
+  destruction de Qt y plante après de nombreuses fenêtres. L'application réelle sort proprement,
+  ce que vérifie `tests/ui/test_lifecycle.py`.
+- Sur le poste de développement, des accès disque et réseau se sont parfois bloqués plusieurs
+  minutes, sans lien avec le code. Python 3.11 n'a pas pu être testé (seul 3.13 est installé).

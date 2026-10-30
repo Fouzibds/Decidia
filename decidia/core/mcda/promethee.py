@@ -40,6 +40,7 @@ class PROMETHEEMethod(MCDAMethod):
     key = "promethee"
     label = "PROMETHEE II"
     summary = "Compare les alternatives deux à deux, avec une fonction de préférence par critère."
+    uses_criterion_settings = True
 
     def default_config(self) -> MethodConfig:
         return MethodConfig(self.key, None, {"criteria": {}})

@@ -4,14 +4,18 @@ Logiciel de bureau d'aide à la décision multicritère, développé en Python e
 du module MOAD. Il conduit un décideur de la définition d'un problème de choix jusqu'à une
 recommandation argumentée, quel que soit le domaine : seules les données du projet changent.
 
-## État d'avancement
+## Fonctionnalités
 
-| Étape | Contenu | État |
-| --- | --- | --- |
-| 1 | Socle du projet, thème clair et sombre, modèle, sauvegarde JSON, validateur E01 à E18 | Terminée |
-| Suite | Méthodes de calcul, analyses, interface, exports | À venir |
+- Modélisation : alternatives, critères, échelles qualitatives, scénarios de poids.
+- Validation : codes E01 à E18, en continu et avant chaque calcul.
+- Pondération : directe, AHP, entropie, ROC.
+- Méthodes : SAW, TOPSIS, AHP, ELECTRE I, PROMETHEE II.
+- Incertitude et risque : Wald, Maximax, Laplace, Hurwicz, Savage, espérance, EVPI, arbre de décision.
+- Analyse : Spearman, Borda, rang moyen, vote majoritaire, sensibilité, seuils, Monte-Carlo.
+- Restitution : recommandation avec niveau de confiance, exports PDF, Excel, CSV, PNG et JSON.
+- Quatre modèles de projet, à données illustratives.
 
-L'application ne se lance pas encore : `decidia/main.py` est un point d'entrée provisoire.
+Suivi : [docs/PROGRESS.md](docs/PROGRESS.md) et [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Installation
 
@@ -23,6 +27,12 @@ python -m venv .venv
 ```
 
 Sous Linux, utiliser `.venv/bin/python`.
+
+## Lancement
+
+```bash
+.venv/Scripts/python -m decidia.main
+```
 
 ## Tests
 
@@ -37,12 +47,13 @@ Sous Linux, utiliser `.venv/bin/python`.
 decidia/
 ├── main.py           point d'entrée
 ├── models/           données du problème, aucun calcul
-├── core/             logique métier (validation en place, méthodes à venir)
-├── services/         lecture et écriture des fichiers
+├── core/             validation, méthodes, analyses
+├── services/         façade, import, export, fichiers
 ├── visualization/    graphiques et rapport, sans Qt
 ├── ui/               interface PySide6 et thème
 └── templates/        projets prêts à l'emploi
-tests/                unit/, integration/, validation/, data/
+scripts/              génération des modèles de projet
+tests/                unit/, integration/, validation/, ui/
 ```
 
 Le cœur métier n'importe jamais PySide6 et ne contient aucun mot propre à un domaine. Ces deux

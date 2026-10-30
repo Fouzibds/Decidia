@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import ctypes
+import os
+import sys
+
 import pytest
 
 from decidia.models import DecisionProject, Direction
@@ -22,3 +26,31 @@ def project() -> DecisionProject:
     result.set_weight(price.id, 0.6)
     result.set_weight(quality.id, 0.4)
     return result
+
+
+_exit_status = 0
+
+
+def pytest_sessionfinish(exitstatus: int) -> None:
+    global _exit_status
+    _exit_status = int(exitstatus)
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_unconfigure() -> None:
+    """Quitte sans détruire Qt, en gardant le code de sortie de pytest.
+
+    Après des dizaines de fenêtres créées dans une seule ``QApplication``, la destruction
+    finale de Qt plante le processus de test, tests déjà terminés. L'application réelle
+    n'a pas ce problème : ``tests/ui/test_lifecycle.py`` vérifie sa sortie dans un processus
+    séparé.
+    """
+    if "PySide6.QtWidgets" not in sys.modules:
+        return
+    sys.stdout.flush()
+    sys.stderr.flush()
+    if sys.platform == "win32":
+        # os._exit décharge encore les DLL de Qt, ce qui suffit à provoquer le plantage.
+        current_process = ctypes.c_void_p(-1)
+        ctypes.windll.kernel32.TerminateProcess(current_process, _exit_status)
+    os._exit(_exit_status)

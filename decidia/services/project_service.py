@@ -19,10 +19,15 @@ from decidia.core.analysis import (
     MethodSuggestion,
     MonteCarloResult,
     MonteCarloSimulator,
+    ParameterSweep,
     Ranker,
     RecommendationEngine,
     SensitivityAnalyzer,
     WeightSweep,
+    adjusted_weights,
+    sweep_hurwicz,
+    sweep_method_parameter,
+    sweep_normalization,
 )
 from decidia.core.errors import ComputationError
 from decidia.core.problem import DecisionProblem, FloatArray
@@ -109,6 +114,7 @@ class ProjectService:
         self._templates = templates or TemplateService(self._repository)
         self._listeners: list[Listener] = []
         self._project = DecisionProject()
+        self._is_open = False
         self._path: Path | None = None
         self._dirty = False
         self._undo: list[dict[str, Any]] = []
@@ -134,6 +140,11 @@ class ProjectService:
     def project(self) -> DecisionProject:
         """Projet ouvert ; le lire est libre, le modifier passe par le service."""
         return self._project
+
+    @property
+    def is_open(self) -> bool:
+        """Indique si un projet a été créé ou ouvert."""
+        return self._is_open
 
     @property
     def path(self) -> Path | None:
@@ -205,8 +216,15 @@ class ProjectService:
             return None
         return self._repository.save(self._project, path)
 
+    def close_project(self) -> None:
+        """Revient à l'accueil, sans projet ouvert."""
+        self._adopt(DecisionProject(), None)
+        self._is_open = False
+        self._notify(ServiceEvent.PROJECT_CHANGED)
+
     def _adopt(self, project: DecisionProject, path: Path | None) -> None:
         self._project = project
+        self._is_open = True
         self._path = path
         self._dirty = False
         self._undo.clear()
@@ -500,11 +518,42 @@ class ProjectService:
         ranker = Ranker(problem, methods, configs)
         return ranker, problem.weight_vector(self._project.active_weight_set)
 
+    def sweep_parameter(self, key: str, parameter: str, values: Sequence[Any]) -> ParameterSweep:
+        """Balaye un paramètre d'une méthode (c, d) sur les poids actifs."""
+        problem = DecisionProblem.from_project(self._project)
+        weights = problem.weight_vector(self._project.active_weight_set)
+        method = self._registry.get(key)
+        return sweep_method_parameter(
+            method, problem, weights, self.config_for(key), parameter, values
+        )
+
+    def sweep_normalizations(self, key: str) -> ParameterSweep:
+        """Compare les techniques de normalisation pour une méthode."""
+        problem = DecisionProblem.from_project(self._project)
+        weights = problem.weight_vector(self._project.active_weight_set)
+        return sweep_normalization(
+            self._registry.get(key), problem, weights, self.config_for(key)
+        )
+
+    def sweep_alpha(self, alphas: Sequence[float]) -> ParameterSweep:
+        """Balaye le coefficient α de Hurwicz."""
+        matrix = self._project.payoff_matrix
+        if matrix is None:
+            raise ComputationError("Le projet n'a pas de matrice des gains.")
+        return sweep_hurwicz(matrix, alphas)
+
     def sensitivity(self, criterion_id: str) -> WeightSweep:
         """Fait varier un poids et renvoie les rangs."""
         ranker, weights = self._ranker()
         index = ranker.problem.criterion_ids.index(criterion_id)
         return SensitivityAnalyzer(ranker, weights).sweep(index)
+
+    def ranks_with_weight(self, criterion_id: str, weight: float) -> tuple[int, ...]:
+        """Renvoie le classement si ce poids changeait, sans modifier le projet."""
+        ranker, weights = self._ranker()
+        index = ranker.problem.criterion_ids.index(criterion_id)
+        ranks = ranker.ranks(adjusted_weights(weights, index, weight))
+        return tuple(int(item) for item in ranks)
 
     def critical_thresholds(self) -> tuple[CriticalThreshold, ...]:
         """Calcule le seuil de chaque critère, du plus fragile au plus solide."""
