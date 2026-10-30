@@ -344,13 +344,9 @@ class CriteriaScreen(StepScreen):
         toggle = Segmented([("max", "↑ Max"), ("min", "↓ Min")])
         toggle.setObjectName(f"sense-{criterion.id}")
         for item in toggle.buttons.values():
-            item.setChecked(False)
             item.setProperty("size", "sm")
             item.setFixedWidth(_SEGMENT_WIDTH)
-        toggle._group.setExclusive(False)  # noqa: SLF001
-        if criterion.direction is not None:
-            toggle.buttons[criterion.direction.value].setChecked(True)
-        toggle._group.setExclusive(True)  # noqa: SLF001
+        toggle.set_current(None if criterion.direction is None else criterion.direction.value)
         toggle.selected.connect(
             lambda value: self.service.update_criterion(criterion.id, direction=Direction(value))
         )

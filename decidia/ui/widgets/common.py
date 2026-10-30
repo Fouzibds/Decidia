@@ -329,9 +329,13 @@ class Segmented(QFrame):
             self.buttons[key] = item
         self.set_current(current or options[0][0])
 
-    def set_current(self, key: str) -> None:
-        """Coche un segment sans émettre de signal."""
-        self.buttons[key].setChecked(True)
+    def set_current(self, key: str | None) -> None:
+        """Coche un seul segment, ou aucun, sans émettre de signal."""
+        # Un groupe exclusif refuse de décocher son bouton actif : on le lève le temps du réglage.
+        self._group.setExclusive(False)
+        for name, item in self.buttons.items():
+            item.setChecked(name == key)
+        self._group.setExclusive(True)
 
     @property
     def current(self) -> str:

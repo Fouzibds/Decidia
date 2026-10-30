@@ -14,7 +14,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from decidia.models import Direction
 from decidia.ui.main_window import MainWindow
+from decidia.ui.widgets.common import Segmented
 
 _COMBO_CHROME = 50
 _SPIN_LEFT_MARGIN = 8
@@ -89,6 +91,35 @@ def test_cell_controls_fill_their_cell(qtbot, filled: MainWindow) -> None:
     assert holder.width() == table.columnWidth(3)
     toggle = holder.findChild(QWidget, "sense-C1")
     assert toggle.minimumSizeHint().width() <= toggle.width()
+
+
+def _sense_states(window: MainWindow, criterion_id: str) -> dict[str, bool]:
+    toggle = window.screens[3].table.findChild(Segmented, f"sense-{criterion_id}")
+    return {key: item.isChecked() for key, item in toggle.buttons.items()}
+
+
+def test_only_one_direction_is_checked(qtbot, filled: MainWindow) -> None:
+    filled.navigate(3)
+    qtbot.wait(10)
+    assert _sense_states(filled, "C1") == {"max": False, "min": True}
+    assert _sense_states(filled, "C4") == {"max": True, "min": False}
+
+
+def test_clicking_a_direction_replaces_the_other(qtbot, filled: MainWindow) -> None:
+    filled.navigate(3)
+    qtbot.wait(10)
+    toggle = filled.screens[3].table.findChild(Segmented, "sense-C1")
+    toggle.buttons["max"].click()
+    qtbot.wait(10)
+    assert filled.service.project.criterion("C1").direction is Direction.MAXIMIZE
+    assert _sense_states(filled, "C1") == {"max": True, "min": False}
+
+
+def test_undefined_direction_checks_nothing(qtbot, filled: MainWindow) -> None:
+    filled.navigate(3)
+    created = filled.screens[3].add_criterion("Nouveau", direction=None)
+    qtbot.wait(10)
+    assert _sense_states(filled, created.id) == {"max": False, "min": False}
 
 
 def test_theme_switch_ignores_deleted_gauges(qtbot, filled: MainWindow) -> None:
