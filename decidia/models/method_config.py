@@ -19,17 +19,38 @@ class NormalizationTechnique(Enum):
     SUM = "sum"
 
 
+class PreferenceKind(Enum):
+    """Fonctions de préférence de PROMETHEE."""
+
+    USUAL = "usual"
+    U_SHAPE = "u_shape"
+    V_SHAPE = "v_shape"
+    LEVEL = "level"
+    LINEAR = "linear"
+    GAUSSIAN = "gaussian"
+
+
 @dataclass(frozen=True, slots=True)
 class MethodConfig:
     """Méthode, technique de normalisation et paramètres libres.
 
-    Les clés ``alpha``, ``c``, ``d``, ``q`` et ``p`` sont contrôlées par le
-    validateur. Les autres clés sont conservées telles quelles.
+    Les clés ``alpha``, ``c``, ``d`` et ``criteria`` sont contrôlées par le
+    validateur. ``criteria`` associe à un identifiant de critère ses réglages
+    PROMETHEE : ``{"function": ..., "q": ..., "p": ..., "s": ...}``, la fonction
+    usuelle étant celle par défaut. Les autres clés sont conservées telles quelles.
     """
 
     method: str
     normalization: NormalizationTechnique | None = None
     params: dict[str, Any] = field(default_factory=dict)
+
+    def without_criterion(self, criterion_id: str) -> MethodConfig:
+        """Renvoie la configuration sans les réglages propres à un critère."""
+        settings = self.params.get("criteria")
+        if not isinstance(settings, dict) or criterion_id not in settings:
+            return self
+        remaining = {key: value for key, value in settings.items() if key != criterion_id}
+        return MethodConfig(self.method, self.normalization, {**self.params, "criteria": remaining})
 
     def to_dict(self) -> dict[str, Any]:
         """Renvoie la forme JSON de la configuration."""

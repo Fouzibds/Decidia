@@ -471,12 +471,11 @@ def test_e15_valid_alpha(project: DecisionProject, alpha: float) -> None:
         ({"c": -0.1}, "seuil de concordance c"),
         ({"d": 2}, "seuil de discordance d"),
         ({"c": "x"}, "seuil de concordance c"),
-        ({"q": -1}, "seuil d'indifférence q"),
-        ({"p": "x"}, "seuil de préférence p"),
-        ({"q": 3, "p": 2}, "Le seuil d'indifférence q doit être ≤ p."),
     ],
 )
-def test_e16_invalid_thresholds(project: DecisionProject, params: dict, expected: str) -> None:
+def test_e16_invalid_electre_thresholds(
+    project: DecisionProject, params: dict, expected: str
+) -> None:
     project.set_method_config(MethodConfig("electre", params=params))
     issue = _only(project, "E16")
     assert issue.severity is Severity.BLOCKING
@@ -484,17 +483,79 @@ def test_e16_invalid_thresholds(project: DecisionProject, params: dict, expected
 
 
 @pytest.mark.parametrize(
+    ("entry", "expected"),
+    [
+        ({"function": "linear", "q": 3, "p": 2}, "q doit être ≤ p"),
+        ({"function": "level", "q": 5, "p": 1}, "q doit être ≤ p"),
+        ({"function": "v_shape", "p": -1}, "de préférence p doit être positif ou nul"),
+        ({"function": "u_shape", "q": "x"}, "d'indifférence q doit être positif ou nul"),
+        ({"function": "gaussian", "s": 0}, "gaussien s doit être strictement positif"),
+        ({"function": "u_shape"}, "d'indifférence q est requis"),
+        ({"function": "v_shape"}, "de préférence p est requis"),
+        ({"function": "gaussian", "s": None}, "gaussien s est requis"),
+        ({"function": "magie"}, 'Fonction de préférence inconnue pour Prix : "magie"'),
+    ],
+)
+def test_e16_invalid_criterion_settings(
+    project: DecisionProject, entry: dict, expected: str
+) -> None:
+    project.set_method_config(MethodConfig("promethee", params={"criteria": {"C1": entry}}))
+    issue = _only(project, "E16")
+    assert issue.severity is Severity.BLOCKING
+    assert issue.criterion_id == "C1"
+    assert issue.method == "promethee"
+    assert expected in issue.message
+
+
+def test_e16_linear_requires_both_thresholds(project: DecisionProject) -> None:
+    settings = {"criteria": {"C1": {"function": "linear"}}}
+    project.set_method_config(MethodConfig("promethee", params=settings))
+    assert len(_issues(project, "E16")) == 2
+
+
+def test_e16_checks_each_criterion(project: DecisionProject) -> None:
+    settings = {
+        "criteria": {
+            "C1": {"function": "linear", "q": 2, "p": 1},
+            "C2": {"function": "gaussian", "s": -1},
+        }
+    }
+    project.set_method_config(MethodConfig("promethee", params=settings))
+    assert {issue.criterion_id for issue in _issues(project, "E16")} == {"C1", "C2"}
+
+
+@pytest.mark.parametrize(
+    ("settings", "expected"),
+    [
+        ([1, 2], "associer chaque critère"),
+        ({"C9": {}}, "critère inconnu : C9"),
+        ({"C1": 3}, "réglages du critère C1"),
+    ],
+)
+def test_e16_malformed_settings(
+    project: DecisionProject, settings: object, expected: str
+) -> None:
+    project.set_method_config(MethodConfig("promethee", params={"criteria": settings}))
+    assert expected in _only(project, "E16").message
+
+
+@pytest.mark.parametrize(
     "params",
     [
         {"c": 0, "d": 1},
         {"c": 0.7, "d": 0.3},
-        {"q": 2, "p": 2},
-        {"q": 3},
         {"preference": "linear", "seuil": -5},
         {},
+        {"criteria": {}},
+        {"criteria": {"C1": {}}},
+        {"criteria": {"C1": {"function": "usual"}}},
+        {"criteria": {"C1": {"function": "u_shape", "q": 0}}},
+        {"criteria": {"C1": {"function": "linear", "q": 2, "p": 2}}},
+        {"criteria": {"C1": {"function": "level", "q": 1, "p": 3}}},
+        {"criteria": {"C1": {"function": "gaussian", "s": 0.5}}},
     ],
 )
-def test_e16_valid_thresholds_and_unknown_keys(project: DecisionProject, params: dict) -> None:
+def test_e16_valid_settings_and_unknown_keys(project: DecisionProject, params: dict) -> None:
     project.set_method_config(MethodConfig("promethee", params=params))
     assert _issues(project, "E16") == ()
 
@@ -502,6 +563,15 @@ def test_e16_valid_thresholds_and_unknown_keys(project: DecisionProject, params:
 def test_e16_reports_each_problem(project: DecisionProject) -> None:
     project.set_method_config(MethodConfig("electre", params={"c": 2, "d": -1}))
     assert len(_issues(project, "E16")) == 2
+
+
+def test_removing_a_criterion_removes_its_settings(project: DecisionProject) -> None:
+    settings = {"criteria": {"C1": {"function": "usual"}, "C2": {"function": "usual"}}}
+    project.set_method_config(MethodConfig("promethee", params=settings))
+    project.set_method_config(MethodConfig("saw"))
+    project.remove_criterion("C1")
+    assert project.method_configs[0].params["criteria"] == {"C2": {"function": "usual"}}
+    assert _issues(project, "E16") == ()
 
 
 # E17

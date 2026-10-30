@@ -224,6 +224,9 @@ class DecisionProject:
         self._matrix.remove_criterion(criterion_id)
         for weight_set in self._weight_sets:
             weight_set.remove_criterion(criterion_id)
+        self._method_configs = [
+            config.without_criterion(criterion_id) for config in self._method_configs
+        ]
         self._touch()
 
     # Matrice de décision

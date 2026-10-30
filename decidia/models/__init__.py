@@ -11,7 +11,11 @@ from decidia.models.criterion import (
 )
 from decidia.models.decision_matrix import DecisionMatrix
 from decidia.models.errors import CellValueError, ModelError, SchemaError
-from decidia.models.method_config import MethodConfig, NormalizationTechnique
+from decidia.models.method_config import (
+    MethodConfig,
+    NormalizationTechnique,
+    PreferenceKind,
+)
 from decidia.models.project import DecisionProject
 from decidia.models.serialization import SCHEMA_VERSION, ProjectCodec
 from decidia.models.uncertainty import (
@@ -42,6 +46,7 @@ __all__ = [
     "PairwiseMatrix",
     "PayoffKind",
     "PayoffMatrix",
+    "PreferenceKind",
     "ProjectCodec",
     "QualitativeScale",
     "ScaleLevel",
