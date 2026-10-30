@@ -73,6 +73,10 @@ _EXPECTED_ERRORS: Final = (
 )
 
 
+_THEME_CHOICES = {"light": ("sun", "Thème clair"), "dark": ("moon", "Thème sombre")}
+_THEME_BUTTON_WIDTH = 40
+
+
 class TopBar(QFrame):
     """Titre du projet, annuler, rétablir, enregistrer et thème."""
 
@@ -105,10 +109,25 @@ class TopBar(QFrame):
         self.save = button(
             context, "Enregistrer", icon="save", on_click=window.save, tooltip="Ctrl+S"
         )
-        self.theme = Segmented([("light", "Clair"), ("dark", "Sombre")], context.theme.theme)
+        self._theme_manager = context.theme
+        self.theme = Segmented([(key, "") for key in _THEME_CHOICES], context.theme.theme)
+        for key, (_, tooltip) in _THEME_CHOICES.items():
+            item = self.theme.buttons[key]
+            item.setFixedWidth(_THEME_BUTTON_WIDTH)
+            item.setToolTip(tooltip)
+            item.setAccessibleName(tooltip)
+        self._show_theme(context.theme.theme)
         self.theme.selected.connect(context.theme.apply)
+        context.theme.changed.connect(self._show_theme)
         for widget in (self.undo, self.redo, self.save, self.theme):
             layout.addWidget(widget)
+
+    def _show_theme(self, theme: str) -> None:
+        """Coche le thème actif et met son icône en avant."""
+        self.theme.set_current(theme)
+        for key, (icon, _) in _THEME_CHOICES.items():
+            token = "color.text.primary" if key == theme else "color.text.muted"
+            self._theme_manager.set_icon(self.theme.buttons[key], icon, token)
 
 
 class MainWindow(QMainWindow):

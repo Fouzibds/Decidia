@@ -723,3 +723,26 @@ def test_pairwise_text_helpers() -> None:
     assert parse_judgement("1/3") == pytest.approx(1 / 3)
     assert parse_judgement("1/0") is None
     assert parse_judgement("2,5") == 2.5
+
+
+def test_theme_selector_uses_icons_with_tooltips(qtbot, window: MainWindow) -> None:
+    buttons = window.top_bar.theme.buttons
+    assert all(not item.text() and not item.icon().isNull() for item in buttons.values())
+    assert buttons["light"].property("iconName") == "sun"
+    assert buttons["dark"].property("iconName") == "moon"
+    assert buttons["light"].toolTip() == "Thème clair"
+    assert buttons["dark"].toolTip() == "Thème sombre"
+
+
+def test_theme_selector_follows_the_active_theme(qtbot, window: MainWindow) -> None:
+    manager = window.theme_manager
+    initial = manager.theme
+    other = "dark" if initial == "light" else "light"
+    buttons = window.top_bar.theme.buttons
+    manager.apply(other)
+    assert buttons[other].isChecked()
+    assert not buttons[initial].isChecked()
+    assert buttons[other].property("iconColor") == "color.text.primary"
+    assert buttons[initial].property("iconColor") == "color.text.muted"
+    manager.apply(initial)
+    assert buttons[initial].isChecked()
