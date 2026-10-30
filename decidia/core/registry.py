@@ -6,6 +6,7 @@ from collections.abc import Iterable
 
 from decidia.core.mcda.base import MCDAMethod
 from decidia.core.mcda.saw import SAWMethod
+from decidia.core.mcda.topsis import TOPSISMethod
 
 
 class MethodRegistry:
@@ -45,4 +46,4 @@ class MethodRegistry:
 
 def default_registry() -> MethodRegistry:
     """Renvoie le catalogue des méthodes du logiciel."""
-    return MethodRegistry([SAWMethod()])
+    return MethodRegistry([SAWMethod(), TOPSISMethod()])
