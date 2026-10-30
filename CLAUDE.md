@@ -6,8 +6,9 @@ Les spécifications font foi : `Cahier des charges` (fourni par l'équipe). Inte
 ## Règles d'architecture
 
 - Python 3.11+, POO stricte : classes, héritage, classes abstraites, encapsulation.
-- Couches : `models/` → `core/` → `services/` → `ui/` → `visualization/`. Une couche ne dépend
+- Couches : `models/` → `core/` → `services/` → `visualization/` → `ui/`. Une couche ne dépend
   que de celles qui la précèdent. Les écrans passent toujours par les services.
+- `visualization/` n'importe pas Qt : elle rend des figures Matplotlib et des octets (PDF, PNG).
 - **`models/`, `core/` et `services/` n'importent jamais PySide6.**
 - **Aucun mot de domaine dans le code métier** (fournisseur, prix, PC…). Tout ce qui dépend du
   domaine vit dans les données du projet : noms, unités, sens, libellé des alternatives, échelles.

@@ -15,7 +15,7 @@ DOMAIN_WORDS = re.compile(
     r"|livraisons?|certifications?)\b",
     re.IGNORECASE,
 )
-LAYER_RANK = {"models": 0, "core": 1, "services": 2, "ui": 3, "visualization": 4}
+LAYER_RANK = {"models": 0, "core": 1, "services": 2, "visualization": 3, "ui": 4}
 
 
 def _python_files(*layers: str) -> list[Path]:
@@ -36,6 +36,11 @@ def _imported_modules(path: Path) -> set[str]:
 @pytest.mark.parametrize("path", _python_files(*BUSINESS_LAYERS), ids=lambda path: path.name)
 def test_business_code_never_imports_qt(path: Path) -> None:
     assert not {m for m in _imported_modules(path) if m.split(".")[0] in {"PySide6", "PyQt6"}}
+
+
+@pytest.mark.parametrize("path", _python_files("visualization"), ids=lambda path: path.name)
+def test_visualization_never_imports_qt(path: Path) -> None:
+    assert not {m for m in _imported_modules(path) if m.split(".")[0] == "PySide6"}
 
 
 @pytest.mark.parametrize("path", _python_files(*BUSINESS_LAYERS), ids=lambda path: path.name)

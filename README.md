@@ -39,8 +39,8 @@ decidia/
 ├── models/           données du problème, aucun calcul
 ├── core/             logique métier (validation en place, méthodes à venir)
 ├── services/         lecture et écriture des fichiers
+├── visualization/    graphiques et rapport, sans Qt
 ├── ui/               interface PySide6 et thème
-├── visualization/    graphiques et rapport
 └── templates/        projets prêts à l'emploi
 tests/                unit/, integration/, validation/, data/
 ```
