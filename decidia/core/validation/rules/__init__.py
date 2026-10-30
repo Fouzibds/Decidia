@@ -17,7 +17,11 @@ from decidia.core.validation.rules.structure import (
     MinimumSizeRule,
     NameRule,
 )
-from decidia.core.validation.rules.uncertainty import DecisionTreeRule, ProbabilityRule
+from decidia.core.validation.rules.uncertainty import (
+    DecisionTreeRule,
+    MissingPayoffRule,
+    ProbabilityRule,
+)
 from decidia.core.validation.rules.weights import (
     NegativeWeightRule,
     WeightTotalRule,
@@ -41,6 +45,7 @@ def default_rules() -> tuple[ValidationRule, ...]:
         ZeroWeightRule(),
         ConsistencyRule(),
         SaatyScaleRule(),
+        MissingPayoffRule(),
         ProbabilityRule(),
         HurwiczAlphaRule(),
         ThresholdRule(),

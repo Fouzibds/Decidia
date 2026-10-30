@@ -11,7 +11,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from typing import Any, Final
 
 from decidia.core.validation.formatting import format_number
-from decidia.core.validation.issue import Severity, ValidationIssue
+from decidia.core.validation.issue import IssueScope, Severity, ValidationIssue
 from decidia.core.validation.rules.base import ValidationRule
 from decidia.models import Criterion, DecisionProject, MethodConfig, PreferenceKind
 
@@ -48,6 +48,7 @@ class HurwiczAlphaRule(ValidationRule):
 
     code = "E15"
     severity = Severity.BLOCKING
+    scope = IssueScope.UNCERTAINTY
 
     def check(self, project: DecisionProject) -> Iterable[ValidationIssue]:
         for config in project.method_configs:

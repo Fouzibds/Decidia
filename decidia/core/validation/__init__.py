@@ -2,6 +2,7 @@
 
 from decidia.core.validation.issue import (
     FIX_NORMALIZE_WEIGHTS,
+    IssueScope,
     Severity,
     ValidationIssue,
     ValidationReport,
@@ -12,6 +13,7 @@ from decidia.core.validation.validator import Validator
 
 __all__ = [
     "FIX_NORMALIZE_WEIGHTS",
+    "IssueScope",
     "Severity",
     "ValidationIssue",
     "ValidationReport",

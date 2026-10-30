@@ -7,11 +7,33 @@ from collections.abc import Iterable, Iterator
 from typing import Final
 
 from decidia.core.validation.formatting import format_fixed, format_total
-from decidia.core.validation.issue import Severity, ValidationIssue
+from decidia.core.validation.issue import IssueScope, Severity, ValidationIssue
 from decidia.core.validation.rules.base import ValidationRule
 from decidia.models import DecisionProject, Node, NodeKind
 
 TOTAL_TOLERANCE: Final = 1e-6
+
+
+class MissingPayoffRule(ValidationRule):
+    """E03 : valeur manquante dans la matrice des gains."""
+
+    code = "E03"
+    severity = Severity.BLOCKING
+    scope = IssueScope.UNCERTAINTY
+
+    def check(self, project: DecisionProject) -> Iterable[ValidationIssue]:
+        matrix = project.payoff_matrix
+        if matrix is None:
+            return
+        names = {item.id: item.name for item in project.alternatives}
+        for alternative_id, row in zip(matrix.alternative_ids, matrix.values, strict=True):
+            for state, value in zip(matrix.state_names, row, strict=True):
+                if value is None:
+                    yield self.issue(
+                        f"Valeur manquante : {project.alternative_label} "
+                        f"{names[alternative_id]} × {state}.",
+                        alternative_id=alternative_id,
+                    )
 
 
 class ProbabilityRule(ValidationRule):
@@ -19,6 +41,7 @@ class ProbabilityRule(ValidationRule):
 
     code = "E14"
     severity = Severity.BLOCKING
+    scope = IssueScope.UNCERTAINTY
 
     def check(self, project: DecisionProject) -> Iterable[ValidationIssue]:
         matrix = project.payoff_matrix
@@ -40,6 +63,7 @@ class DecisionTreeRule(ValidationRule):
 
     code = "E17"
     severity = Severity.BLOCKING
+    scope = IssueScope.UNCERTAINTY
 
     def check(self, project: DecisionProject) -> Iterable[ValidationIssue]:
         tree = project.decision_tree

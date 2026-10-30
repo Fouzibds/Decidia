@@ -6,7 +6,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from typing import Any, ClassVar
 
-from decidia.core.validation.issue import Severity, ValidationIssue
+from decidia.core.validation.issue import IssueScope, Severity, ValidationIssue
 from decidia.models import DecisionProject
 
 
@@ -15,6 +15,7 @@ class ValidationRule(ABC):
 
     code: ClassVar[str]
     severity: ClassVar[Severity]
+    scope: ClassVar[IssueScope] = IssueScope.MULTICRITERIA
 
     @abstractmethod
     def check(self, project: DecisionProject) -> Iterable[ValidationIssue]:
@@ -22,4 +23,4 @@ class ValidationRule(ABC):
 
     def issue(self, message: str, **location: Any) -> ValidationIssue:
         """Crée un problème portant le code et la gravité de la règle."""
-        return ValidationIssue(self.code, self.severity, message, **location)
+        return ValidationIssue(self.code, self.severity, message, scope=self.scope, **location)

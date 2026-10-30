@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from enum import Enum
 from typing import Final
@@ -15,6 +15,13 @@ class Severity(Enum):
 
     BLOCKING = "blocking"
     WARNING = "warning"
+
+
+class IssueScope(Enum):
+    """Calculs concernés par un problème : les deux branches sont indépendantes."""
+
+    MULTICRITERIA = "multicriteria"
+    UNCERTAINTY = "uncertainty"
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,6 +41,7 @@ class ValidationIssue:
     node_id: str | None = None
     line: int | None = None
     fix: str | None = None
+    scope: IssueScope = IssueScope.MULTICRITERIA
 
     @property
     def is_blocking(self) -> bool:
@@ -61,6 +69,20 @@ class ValidationReport:
     def has_blocking(self) -> bool:
         """Indique si au moins un problème empêche le calcul."""
         return any(issue.is_blocking for issue in self.issues)
+
+    def blocking_for(
+        self,
+        methods: Iterable[str] | None = None,
+        scope: IssueScope = IssueScope.MULTICRITERIA,
+    ) -> tuple[ValidationIssue, ...]:
+        """Renvoie ce qui empêche de lancer ces méthodes (toutes si ``methods`` est absent)."""
+        selected = None if methods is None else set(methods)
+        return tuple(
+            issue
+            for issue in self.blocking
+            if issue.scope is scope
+            and (selected is None or issue.method is None or issue.method in selected)
+        )
 
     def by_code(self, code: str) -> tuple[ValidationIssue, ...]:
         """Renvoie les problèmes d'un code donné."""

@@ -6,6 +6,7 @@ import pytest
 
 from decidia.core.validation import (
     FIX_NORMALIZE_WEIGHTS,
+    IssueScope,
     Severity,
     ValidationIssue,
     Validator,
@@ -44,8 +45,8 @@ def test_valid_project_has_no_issue(project: DecisionProject) -> None:
     assert not report.has_blocking
 
 
-def test_all_rules_have_a_distinct_code_from_e01_to_e17() -> None:
-    assert [rule.code for rule in default_rules()] == [f"E{n:02d}" for n in range(1, 18)]
+def test_every_code_from_e01_to_e17_has_a_rule() -> None:
+    assert {rule.code for rule in default_rules()} == {f"E{n:02d}" for n in range(1, 18)}
 
 
 def test_validation_does_not_modify_the_project(project: DecisionProject) -> None:
@@ -130,6 +131,13 @@ def test_messages_use_the_label_of_the_project(project: DecisionProject) -> None
     project.update_metadata(alternative_label="Ordinateur")
     project.set_cell("A2", "C2", None)
     assert _only(project, "E03").message == "Valeur manquante : Ordinateur F2 × Qualité."
+
+
+def test_e03_missing_payoff(project: DecisionProject) -> None:
+    project.set_payoff_matrix(PayoffMatrix(["A2"], ["Forte", "Crise"], [[1.0, None]]))
+    issue = _only(project, "E03")
+    assert issue.message == "Valeur manquante : Fournisseur F2 × Crise."
+    assert issue.scope is IssueScope.UNCERTAINTY
 
 
 # E04
@@ -625,6 +633,31 @@ def test_e17_complete_tree(project: DecisionProject) -> None:
     decision = Node("N1", NodeKind.DECISION, "Choix", children=[chance, _leaf("N5", None)])
     project.set_decision_tree(DecisionTree(decision))
     assert _issues(project, "E17") == ()
+
+
+# Portée des problèmes
+
+
+def test_uncertainty_issues_do_not_block_multicriteria_methods(project: DecisionProject) -> None:
+    project.set_decision_tree(DecisionTree())
+    report = Validator().validate(project)
+    assert report.has_blocking
+    assert report.blocking_for() == ()
+    assert [issue.code for issue in report.blocking_for(scope=IssueScope.UNCERTAINTY)] == ["E17"]
+
+
+def test_multicriteria_issues_do_not_block_uncertainty(project: DecisionProject) -> None:
+    project.set_cell("A1", "C1", None)
+    report = Validator().validate(project)
+    assert report.blocking_for(scope=IssueScope.UNCERTAINTY) == ()
+
+
+def test_a_method_issue_only_blocks_this_method(project: DecisionProject) -> None:
+    project.set_method_config(MethodConfig("electre", params={"c": 2}))
+    report = Validator().validate(project)
+    assert report.blocking_for(["saw"]) == ()
+    assert len(report.blocking_for(["electre"])) == 1
+    assert len(report.blocking_for()) == 1
 
 
 # Rapport et moteur
