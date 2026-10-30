@@ -103,7 +103,7 @@ QLabel[type="mono"] {
 
 #Sidebar QPushButton[role="nav"] {
     min-height: 36px;
-    padding: 0 8px;
+    padding: 0 11px;
     border: none;
     border-radius: @radius.md;
     background: transparent;
@@ -129,7 +129,13 @@ QLabel[type="mono"] {
 
 #Sidebar QPushButton[role="nav"]:focus {
     border: 2px solid @color.sidebar.accent;
-    padding: 0 6px;
+    padding: 0 9px;
+}
+
+#Sidebar QPushButton[role="nav"][collapsed="true"],
+#Sidebar QPushButton[role="nav"][collapsed="true"]:focus {
+    padding: 0;
+    text-align: center;
 }
 
 /* Barres de l'application */

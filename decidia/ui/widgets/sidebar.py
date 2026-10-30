@@ -18,10 +18,16 @@ from PySide6.QtWidgets import (
 
 from decidia.services import StepState, StepStatus
 from decidia.ui.context import AppContext
-from decidia.ui.widgets.common import label
+from decidia.ui.widgets.common import label, set_style_property
 
 EXPANDED_WIDTH: Final = 248
 COLLAPSED_WIDTH: Final = 64
+_ROW_WIDTH: Final = 224
+_COLLAPSED_ROW_WIDTH: Final = 40
+_LOGO_WIDTH: Final = 30
+_MARKER_SIZE: Final = 22
+_BRAND_MARGIN: Final = 20
+_ROW_MARGIN: Final = 8
 LABELS: Final = {
     1: "Projet",
     3: "Critères et poids",
@@ -93,7 +99,7 @@ class StepMarker(QWidget):
 
     def __init__(self, context: AppContext, number: int) -> None:
         super().__init__()
-        self.setFixedSize(22, 22)
+        self.setFixedSize(_MARKER_SIZE, _MARKER_SIZE)
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self._context = context
         self._number = number
@@ -141,7 +147,7 @@ class NavRow(QPushButton):
         self.setFixedHeight(36)
         self._context = context
         self._layout = QHBoxLayout(self)
-        self._layout.setContentsMargins(8, 0, 8, 0)
+        self._layout.setContentsMargins(_ROW_MARGIN, 0, _ROW_MARGIN, 0)
         self._layout.setSpacing(10)
         self.marker = StepMarker(context, number)
         self._layout.addWidget(self.marker)
@@ -170,7 +176,9 @@ class NavRow(QPushButton):
         state = "étape en cours" if current else status.state.value
         self.setToolTip(f"{status.number} · {text} — {state}")
         self.text_label.setVisible(not collapsed)
-        self.setFixedWidth(40 if collapsed else 224)
+        self.setFixedWidth(_COLLAPSED_ROW_WIDTH if collapsed else _ROW_WIDTH)
+        margin = (_COLLAPSED_ROW_WIDTH - _MARKER_SIZE) // 2 if collapsed else _ROW_MARGIN
+        self._layout.setContentsMargins(margin, 0, margin, 0)
         if status.badge and not collapsed:
             self.badge.setText(str(status.badge))
             ink = "#F2827A" if status.state is StepState.ERROR else "#E9CD4E"
@@ -205,10 +213,12 @@ class Sidebar(QFrame):
 
         self._brand_row = QWidget()
         self._brand_row.setFixedHeight(56)
-        brand = QHBoxLayout(self._brand_row)
-        brand.setContentsMargins(20, 0, 20, 0)
+        self._brand_layout = QHBoxLayout(self._brand_row)
+        brand = self._brand_layout
+        brand.setContentsMargins(_BRAND_MARGIN, 0, _BRAND_MARGIN, 0)
         brand.setSpacing(10)
-        brand.addWidget(Logo(30, 25, "#7D88A8", "#FFFFFF", "#F0A53A"))
+        self.logo = Logo(_LOGO_WIDTH, 25, "#7D88A8", "#FFFFFF", "#F0A53A")
+        brand.addWidget(self.logo)
         self._brand = label("Decidia")
         self._brand.setObjectName("Brand")
         brand.addWidget(self._brand)
@@ -216,7 +226,8 @@ class Sidebar(QFrame):
         layout.addWidget(self._brand_row)
 
         content = QWidget()
-        content.setStyleSheet("background: transparent;")
+        content.setObjectName("SidebarContent")
+        content.setStyleSheet("#SidebarContent { background: transparent; }")
         rows = QVBoxLayout(content)
         rows.setContentsMargins(12, 4, 12, 12)
         rows.setSpacing(2)
@@ -229,6 +240,17 @@ class Sidebar(QFrame):
         self.home.clicked.connect(lambda: self.navigated.emit(0))
         context.theme.set_icon(self.home, "house", "color.sidebar.text-secondary")
         rows.addWidget(self.home)
+
+        # Sans le titre « PROCESSUS », un trait sépare l'accueil des étapes.
+        self._home_divider = QWidget()
+        divider = QVBoxLayout(self._home_divider)
+        divider.setContentsMargins(0, 8, 0, 8)
+        line = QFrame()
+        line.setProperty("role", "separator")
+        line.setFixedHeight(1)
+        divider.addWidget(line)
+        self._home_divider.hide()
+        rows.addWidget(self._home_divider)
 
         self._process = QWidget()
         process = QHBoxLayout(self._process)
@@ -260,7 +282,8 @@ class Sidebar(QFrame):
         area.setWidgetResizable(True)
         area.setFrameShape(QFrame.Shape.NoFrame)
         area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        area.setStyleSheet("background: transparent;")
+        area.setStyleSheet("QScrollArea { background: transparent; }")
+        area.viewport().setAutoFillBackground(False)
         layout.addWidget(area, 1)
 
         footer = QFrame()
@@ -296,6 +319,11 @@ class Sidebar(QFrame):
         self._brand.setVisible(not self._collapsed)
         self._process.setVisible(not self._collapsed)
         self._group.setVisible(not self._collapsed)
+        self._home_divider.setVisible(self._collapsed)
+        margin = (
+            (COLLAPSED_WIDTH - _LOGO_WIDTH) // 2 if self._collapsed else _BRAND_MARGIN
+        )
+        self._brand_layout.setContentsMargins(margin, 0, margin, 0)
         self.toggle.setText("" if self._collapsed else "Réduire le panneau")
         self.toggle.setToolTip(
             "Développer le panneau (Ctrl+B)" if self._collapsed else "Réduire le panneau (Ctrl+B)"
@@ -306,8 +334,10 @@ class Sidebar(QFrame):
             "color.sidebar.text-secondary",
         )
         self.home.setText("" if self._collapsed else "Accueil")
-        self.home.setFixedWidth(40 if self._collapsed else 224)
-        self.toggle.setFixedWidth(40 if self._collapsed else 224)
+        width = _COLLAPSED_ROW_WIDTH if self._collapsed else _ROW_WIDTH
+        for item in (self.home, self.toggle):
+            item.setFixedWidth(width)
+            set_style_property(item, "collapsed", self._collapsed)
         self.refresh(self._statuses, self._current, self._label, self._progress_text)
 
     def refresh(

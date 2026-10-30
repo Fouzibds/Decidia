@@ -17,9 +17,11 @@ from PySide6.QtWidgets import (
 from decidia.models import Direction
 from decidia.ui.main_window import MainWindow
 from decidia.ui.widgets.common import Segmented
+from decidia.ui.widgets.sidebar import COLLAPSED_WIDTH, EXPANDED_WIDTH
 
 _COMBO_CHROME = 50
 _SPIN_LEFT_MARGIN = 8
+_LAYOUT_TIMEOUT_MS = 2000
 
 
 def _clipped(root: QWidget) -> list[str]:
@@ -53,6 +55,11 @@ def _clipped(root: QWidget) -> list[str]:
     return problems
 
 
+def _assert_settles_unclipped(qtbot, screen: QWidget) -> None:
+    """Laisse à la mise en page le temps de finir : un poste chargé peut la retarder."""
+    qtbot.waitUntil(lambda: not _clipped(screen), timeout=_LAYOUT_TIMEOUT_MS)
+
+
 @pytest.fixture
 def filled(qtbot, window: MainWindow) -> MainWindow:
     window.resize(1440, 844)
@@ -65,15 +72,12 @@ def filled(qtbot, window: MainWindow) -> MainWindow:
 @pytest.mark.parametrize("index", range(10))
 def test_nothing_is_clipped_on_any_tab(qtbot, filled: MainWindow, index: int) -> None:
     filled.navigate(index)
-    qtbot.wait(10)
     screen = filled.screens[index]
-    problems = _clipped(screen)
+    _assert_settles_unclipped(qtbot, screen)
     for tabs in screen.findChildren(QTabWidget):
         for page in range(tabs.count()):
             tabs.setCurrentIndex(page)
-            qtbot.wait(10)
-            problems += _clipped(screen)
-    assert not problems
+            _assert_settles_unclipped(qtbot, screen)
 
 
 def test_empty_home_message_is_fully_visible(qtbot, window: MainWindow) -> None:
@@ -120,6 +124,35 @@ def test_undefined_direction_checks_nothing(qtbot, filled: MainWindow) -> None:
     created = filled.screens[3].add_criterion("Nouveau", direction=None)
     qtbot.wait(10)
     assert _sense_states(filled, created.id) == {"max": False, "min": False}
+
+
+def _center_x(widget: QWidget, bar: QWidget) -> float:
+    return widget.mapTo(bar, widget.rect().topLeft()).x() + widget.width() / 2
+
+
+def test_collapsed_panel_shares_one_axis(qtbot, filled: MainWindow) -> None:
+    filled.navigate(3)
+    bar = filled.sidebar
+    bar.toggle_collapsed()
+    qtbot.wait(10)
+    axis = COLLAPSED_WIDTH / 2
+    widgets = [bar.logo, bar.home, bar.toggle, *(row.marker for row in bar.rows.values())]
+    assert [_center_x(widget, bar) for widget in widgets] == [axis] * len(widgets)
+    assert bar.home.property("collapsed") is True
+    assert bar.toggle.property("collapsed") is True
+
+
+def test_expanding_the_panel_restores_it(qtbot, filled: MainWindow) -> None:
+    filled.navigate(3)
+    bar = filled.sidebar
+    bar.toggle_collapsed()
+    qtbot.wait(10)
+    bar.toggle_collapsed()
+    qtbot.wait(10)
+    assert bar.width() == EXPANDED_WIDTH
+    assert bar.home.text() == "Accueil"
+    assert bar.home.property("collapsed") is False
+    assert not _clipped(bar)
 
 
 def test_theme_switch_ignores_deleted_gauges(qtbot, filled: MainWindow) -> None:

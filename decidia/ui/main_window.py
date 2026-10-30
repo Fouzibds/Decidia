@@ -80,7 +80,7 @@ class TopBar(QFrame):
         super().__init__()
         self.setObjectName("TopBar")
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(24, 0, 16, 0)
+        layout.setContentsMargins(32, 0, 16, 0)
         layout.setSpacing(16)
         texts = QVBoxLayout()
         texts.setSpacing(0)
