@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+qt_api = "pyside6"
+
+[tool.coverage.run]
+source = ["decidia/models", "decidia/core", "decidia/services"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
