@@ -1,9 +1,35 @@
 """Services : seule couche autorisée à lire et écrire des fichiers."""
 
-from decidia.services.project_repository import (
-    PROJECT_EXTENSION,
+from decidia.services.analysis_bundle import AnalysisBundle, UncertaintyReport
+from decidia.services.errors import (
+    NoProjectResults,
     ProjectFormatError,
-    ProjectRepository,
+    ValidationBlocked,
 )
+from decidia.services.export_service import ExportService
+from decidia.services.import_service import ImportReport, ImportService
+from decidia.services.project_repository import PROJECT_EXTENSION, ProjectRepository
+from decidia.services.project_service import (
+    ProjectService,
+    ScenarioOutcome,
+    ServiceEvent,
+)
+from decidia.services.template_service import TemplateInfo, TemplateService
 
-__all__ = ["PROJECT_EXTENSION", "ProjectFormatError", "ProjectRepository"]
+__all__ = [
+    "PROJECT_EXTENSION",
+    "AnalysisBundle",
+    "ExportService",
+    "ImportReport",
+    "ImportService",
+    "NoProjectResults",
+    "ProjectFormatError",
+    "ProjectRepository",
+    "ProjectService",
+    "ScenarioOutcome",
+    "ServiceEvent",
+    "TemplateInfo",
+    "TemplateService",
+    "UncertaintyReport",
+    "ValidationBlocked",
+]

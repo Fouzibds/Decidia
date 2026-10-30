@@ -288,6 +288,14 @@ class DecisionProject:
         self.active_weight_set.set_weight(criterion_id, weight)
         self._touch()
 
+    def replace_active_weight_set(self, weight_set: WeightSet) -> None:
+        """Remplace le contenu du jeu actif, à identifiant et critères identiques."""
+        active = self.active_weight_set
+        if weight_set.id != active.id or set(weight_set.weights) != set(active.weights):
+            raise ModelError("Le jeu de remplacement ne correspond pas au jeu actif.")
+        self._weight_sets[self._weight_sets.index(active)] = weight_set
+        self._touch()
+
     def normalize_active_weights(self) -> None:
         """Ramène la somme du jeu actif à 1, à la demande de l'utilisateur."""
         active = self.active_weight_set
@@ -411,6 +419,13 @@ class DecisionProject:
             f"DecisionProject(name={self._name!r}, alternatives={len(self._alternatives)}, "
             f"criteria={len(self._criteria)})"
         )
+
+    def reset_identity(self) -> None:
+        """Fait de ce projet un nouveau projet : autre identifiant, dates du jour."""
+        now = _now()
+        self._id = uuid.uuid4().hex
+        self._created_at = now
+        self._modified_at = now
 
     # Interne
 

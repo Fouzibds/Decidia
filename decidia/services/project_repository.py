@@ -9,20 +9,13 @@ import tempfile
 from pathlib import Path
 from typing import Final
 
-from decidia.core.validation import ValidationIssue, file_format_issue
+from decidia.core.validation import file_format_issue
 from decidia.models import DecisionProject, ProjectCodec, SchemaError
+from decidia.services.errors import ProjectFormatError
 
 logger = logging.getLogger(__name__)
 
 PROJECT_EXTENSION: Final = ".moad.json"
-
-
-class ProjectFormatError(Exception):
-    """Fichier de projet illisible ou de mauvais format ; porte le problème E18."""
-
-    def __init__(self, issue: ValidationIssue) -> None:
-        super().__init__(issue.message)
-        self.issue = issue
 
 
 def _reject_constant(name: str) -> None:
