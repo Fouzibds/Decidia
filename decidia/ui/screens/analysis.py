@@ -30,7 +30,10 @@ from decidia.ui.screens.base import StepScreen
 from decidia.ui.text import format_fixed, format_number
 from decidia.ui.widgets.chart_view import ChartView
 from decidia.ui.widgets.common import (
+    HEADER_CENTER,
+    RESULT_COLUMN_WIDTH,
     Card,
+    ColumnFitter,
     Field,
     FilledCellDelegate,
     Gauge,
@@ -38,6 +41,7 @@ from decidia.ui.widgets.common import (
     Segmented,
     button,
     configure_table,
+    pad_spin,
     heat_colors,
     label,
 )
@@ -102,14 +106,17 @@ class AnalysisScreen(StepScreen):
         self.ranks_table = QTableWidget()
         configure_table(self.ranks_table, 40)
         self.ranks_table.verticalHeader().setVisible(True)
+        self.ranks_table.horizontalHeader().setDefaultAlignment(HEADER_CENTER)
         self.ranks_table.setItemDelegate(FilledCellDelegate(self.ranks_table))
+        ColumnFitter(self.ranks_table, RESULT_COLUMN_WIDTH)
         ranks.body.addWidget(self.ranks_table)
         top.addWidget(ranks, 1)
         spearman = Card("Corrélation de Spearman (ρ)")
-        spearman.setFixedWidth(460)
+        spearman.setFixedWidth(432)
         self.spearman_table = QTableWidget()
         configure_table(self.spearman_table, 32)
         self.spearman_table.verticalHeader().setVisible(True)
+        self.spearman_table.horizontalHeader().setDefaultAlignment(HEADER_CENTER)
         self.spearman_table.setItemDelegate(FilledCellDelegate(self.spearman_table))
         spearman.body.addWidget(self.spearman_table)
         self.agreement = label("", "body-strong")
@@ -153,7 +160,6 @@ class AnalysisScreen(StepScreen):
         table.setColumnCount(columns)
         table.setHorizontalHeaderLabels(list(comparison.method_labels))
         table.setVerticalHeaderLabels(list(comparison.alternative_names))
-        table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         table.setFixedHeight(44 + 40 * rows)
         for row in range(rows):
             for column in range(columns):
@@ -244,9 +250,12 @@ class AnalysisScreen(StepScreen):
         self.thresholds_table.setHorizontalHeaderLabels(
             ["Critère", "Poids", "Seuil", "Écart", "Bascule vers"]
         )
-        self.thresholds_table.horizontalHeader().setSectionResizeMode(
-            QHeaderView.ResizeMode.Stretch
-        )
+        for column, width in ((1, 76), (2, 76), (3, 76)):
+            self.thresholds_table.setColumnWidth(column, width)
+        for column in (0, 4):
+            self.thresholds_table.horizontalHeader().setSectionResizeMode(
+                column, QHeaderView.ResizeMode.Stretch
+            )
         self.thresholds_table.setMinimumHeight(180)
         thresholds.body.addWidget(self.thresholds_table)
         bottom.addWidget(thresholds, 1)
@@ -288,6 +297,7 @@ class AnalysisScreen(StepScreen):
         configure_table(self.sweep_table, 32)
         self.sweep_table.verticalHeader().setVisible(True)
         self.sweep_table.setMinimumHeight(150)
+        ColumnFitter(self.sweep_table, RESULT_COLUMN_WIDTH)
         sweeps.body.addWidget(self.sweep_table)
         layout.addWidget(sweeps)
         return page
@@ -388,7 +398,6 @@ class AnalysisScreen(StepScreen):
             table.setColumnCount(len(names))
             table.setHorizontalHeaderLabels(list(names))
             table.setVerticalHeaderLabels(list(sweep.labels))
-            table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
             for row, ranks in enumerate(sweep.ranks):
                 for column, rank in enumerate(ranks):
                     table.setItem(row, column, QTableWidgetItem(str(int(rank))))
@@ -402,16 +411,16 @@ class AnalysisScreen(StepScreen):
         layout.setSpacing(16)
         settings = Card("Simulation")
         settings.setFixedWidth(340)
-        self.simulations = QSpinBox()
+        self.simulations = pad_spin(QSpinBox())
         self.simulations.setRange(100, 100000)
         self.simulations.setSingleStep(100)
         self.simulations.setValue(1000)
-        self.perturbation = QDoubleSpinBox()
+        self.perturbation = pad_spin(QDoubleSpinBox())
         self.perturbation.setRange(0, 90)
         self.perturbation.setDecimals(0)
         self.perturbation.setValue(20)
         self.perturbation.setSuffix(" %")
-        self.seed = QSpinBox()
+        self.seed = pad_spin(QSpinBox())
         self.seed.setRange(0, 2_000_000_000)
         self.seed.setValue(42)
         settings.body.addWidget(Field("Nombre de tirages", self.simulations))

@@ -382,7 +382,7 @@ QPushButton[variant="segment"]:checked {
 }
 
 QPushButton[variant="segment"][size="sm"] {
-    min-height: 22px;
+    min-height: 26px;
     max-height: 22px;
     padding: 0 4px;
 }
@@ -647,6 +647,10 @@ QTableView::item:selected, QTableWidget::item:selected {
 
 QHeaderView {
     background: #182746;
+}
+
+#MatrixGrid QHeaderView::section:horizontal {
+    padding: 0 8px;
 }
 
 QHeaderView::section {

@@ -39,6 +39,7 @@ from decidia.ui.text import format_fixed, format_number, parse_french
 from decidia.ui.widgets.common import (
     Banner,
     Card,
+    ColumnFitter,
     Field,
     InfoNote,
     button,
@@ -53,6 +54,7 @@ _NODE_LABELS = {
     NodeKind.TERMINAL: "Terminal",
 }
 _LEVEL_WIDTH = 250
+_STATE_COLUMN_WIDTH = 144
 _LEAF_HEIGHT = 64
 
 
@@ -205,6 +207,7 @@ class UncertaintyScreen(StepScreen):
         self.payoffs.verticalHeader().setVisible(True)
         self.payoffs.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectItems)
         self.payoffs.setMinimumHeight(240)
+        ColumnFitter(self.payoffs, _STATE_COLUMN_WIDTH)
         self.payoffs.itemChanged.connect(lambda _: self._save_matrix())
         matrix.body.addWidget(self.payoffs)
         left.addWidget(matrix)
@@ -224,7 +227,7 @@ class UncertaintyScreen(StepScreen):
         layout.addLayout(left, 1)
 
         results = Card("Résultats par critère", "valeur · choix")
-        results.setFixedWidth(420)
+        results.setFixedWidth(360)
         self.evaluate_button = button(
             self.context, "Calculer", "primary", "play", on_click=self.evaluate
         )
@@ -285,7 +288,6 @@ class UncertaintyScreen(StepScreen):
         self.payoffs.setVerticalHeaderLabels(
             [names[item] for item in matrix.alternative_ids] + ["Probabilité", "État (renommer)"]
         )
-        self.payoffs.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.kind.setCurrentIndex(0 if matrix.kind is PayoffKind.GAIN else 1)
         for row, values in enumerate(matrix.values):
             for column, value in enumerate(values):

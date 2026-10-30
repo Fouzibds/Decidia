@@ -59,26 +59,23 @@ class MatrixScreen(Screen):
         self.context_label = label("", "small")
 
         grid_card = Card(padding=0, spacing=0)
-        bar = QHBoxLayout()
-        bar.setContentsMargins(12, 0, 12, 0)
-        holder = label("", "small")
-        holder.setFixedHeight(40)
-        bar.addWidget(self.context_label, 1)
-        bar.addWidget(holder)
-        grid_card.body.addLayout(bar)
         grid_card.body.addWidget(self.grid, 1)
         legend = label(
             "↑ à maximiser · ↓ à minimiser · w = poids · statistiques sur les valeurs valides",
             "small",
         )
-        legend.setContentsMargins(12, 8, 12, 8)
-        grid_card.body.addWidget(legend)
+        bar = QHBoxLayout()
+        bar.setContentsMargins(12, 8, 12, 8)
+        bar.addWidget(legend)
+        bar.addStretch(1)
+        bar.addWidget(self.context_label)
+        grid_card.body.addLayout(bar)
 
         self.refresh_button = button(
             context, "", "icon", "refresh-cw", on_click=self.refresh, tooltip="Revérifier (F5)"
         )
         panel = Card("Contrôle des données", actions=[self.refresh_button], spacing=10)
-        panel.setFixedWidth(320)
+        panel.setFixedWidth(280)
         badges = QHBoxLayout()
         self.errors_badge = Badge()
         self.warnings_badge = Badge()

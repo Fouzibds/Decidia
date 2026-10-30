@@ -1,0 +1,112 @@
+"""Aucun contrôle ne doit être coupé, sur aucun écran, à la taille par défaut de la fenêtre."""
+
+from __future__ import annotations
+
+import pytest
+from PySide6.QtCore import QEvent
+from PySide6.QtWidgets import (
+    QAbstractSpinBox,
+    QApplication,
+    QComboBox,
+    QLabel,
+    QPushButton,
+    QTabWidget,
+    QWidget,
+)
+
+from decidia.ui.main_window import MainWindow
+
+_COMBO_CHROME = 50
+_SPIN_LEFT_MARGIN = 8
+
+
+def _clipped(root: QWidget) -> list[str]:
+    problems = []
+    for widget in root.findChildren(QWidget):
+        if not widget.isVisible():
+            continue
+        if isinstance(widget, QPushButton) and widget.sizeHint().width() > widget.width() + 1:
+            problems.append(f"bouton « {widget.text()} »")
+        elif isinstance(widget, QComboBox):
+            metrics = widget.fontMetrics()
+            longest = max(
+                (metrics.horizontalAdvance(widget.itemText(i)) for i in range(widget.count())),
+                default=0,
+            )
+            if longest + _COMBO_CHROME > widget.width() + 1:
+                problems.append(f"liste « {widget.currentText()} »")
+        elif (
+            isinstance(widget, QLabel)
+            and widget.text()
+            and not widget.wordWrap()
+            and widget.sizeHint().width() > widget.width() + 1
+        ):
+            problems.append(f"libellé « {widget.text()[:40]} »")
+        elif (
+            isinstance(widget, QLabel)
+            and widget.wordWrap()
+            and widget.heightForWidth(widget.width()) > widget.height() + 1
+        ):
+            problems.append(f"texte tronqué « {widget.text()[:40]} »")
+    return problems
+
+
+@pytest.fixture
+def filled(qtbot, window: MainWindow) -> MainWindow:
+    window.resize(1440, 844)
+    window.service.new_from_template("fournisseur")
+    window.service.run_methods()
+    window.service.recommend()
+    return window
+
+
+@pytest.mark.parametrize("index", range(10))
+def test_nothing_is_clipped_on_any_tab(qtbot, filled: MainWindow, index: int) -> None:
+    filled.navigate(index)
+    qtbot.wait(10)
+    screen = filled.screens[index]
+    problems = _clipped(screen)
+    for tabs in screen.findChildren(QTabWidget):
+        for page in range(tabs.count()):
+            tabs.setCurrentIndex(page)
+            qtbot.wait(10)
+            problems += _clipped(screen)
+    assert not problems
+
+
+def test_empty_home_message_is_fully_visible(qtbot, window: MainWindow) -> None:
+    window.resize(1440, 844)
+    window.navigate(0)
+    qtbot.wait(10)
+    assert not _clipped(window.screens[0])
+
+
+def test_cell_controls_fill_their_cell(qtbot, filled: MainWindow) -> None:
+    filled.navigate(3)
+    qtbot.wait(10)
+    table = filled.screens[3].table
+    holder = table.cellWidget(0, 3)
+    assert holder.width() == table.columnWidth(3)
+    toggle = holder.findChild(QWidget, "sense-C1")
+    assert toggle.minimumSizeHint().width() <= toggle.width()
+
+
+def test_theme_switch_ignores_deleted_gauges(qtbot, filled: MainWindow) -> None:
+    filled.navigate(3)
+    qtbot.wait(10)
+    filled.service.set_weight("C1", 0.3)
+    filled.refresh_all()
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete.value)
+    current = filled.theme_manager.theme
+    filled.theme_manager.apply("dark" if current == "light" else "light")
+    filled.theme_manager.apply(current)
+
+
+def test_spin_boxes_leave_room_before_the_text(qtbot, filled: MainWindow) -> None:
+    filled.navigate(3)
+    qtbot.wait(10)
+    spins = filled.screens[3].findChildren(QAbstractSpinBox)
+    assert spins
+    assert all(
+        spin.lineEdit().textMargins().left() == _SPIN_LEFT_MARGIN for spin in spins
+    )

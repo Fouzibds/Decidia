@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QHeaderView, QTableWidget, QTableWidgetItem
 from decidia.models import PairwiseMatrix
 from decidia.ui.context import AppContext
 from decidia.ui.text import format_number, parse_french
-from decidia.ui.widgets.common import FilledCellDelegate, configure_table
+from decidia.ui.widgets.common import HEADER_CENTER, FilledCellDelegate, configure_table
 
 _MAX_DENOMINATOR = 9
 
@@ -49,6 +49,7 @@ class PairwiseEditor(QTableWidget):
         self._matrix = PairwiseMatrix([])
         configure_table(self, 44, editable=True)
         self.verticalHeader().setVisible(True)
+        self.horizontalHeader().setDefaultAlignment(HEADER_CENTER)
         self.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectItems)
         self.setItemDelegate(FilledCellDelegate(self))
         self.itemChanged.connect(self._on_changed)

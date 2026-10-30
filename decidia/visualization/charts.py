@@ -160,7 +160,7 @@ def radar(
         for name in problem.criterion_names
     ]
     axes.set_xticks(angles, labels, color=palette.axis, fontsize=8)
-    axes.tick_params(axis="x", pad=8)
+    axes.tick_params(axis="x", pad=16)
     axes.set_yticks([0.25, 0.5, 0.75, 1.0], [])
     axes.set_ylim(0, max(1.0, float(matrix.max())))
     axes.spines["polar"].set_color(palette.grid)

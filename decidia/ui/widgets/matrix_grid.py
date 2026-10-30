@@ -6,7 +6,6 @@ from PySide6.QtCore import QModelIndex, QRect, Qt, Signal
 from PySide6.QtGui import QGuiApplication, QKeyEvent, QPainter
 from PySide6.QtWidgets import (
     QAbstractItemView,
-    QHeaderView,
     QStyle,
     QStyleOptionViewItem,
     QTableWidget,
@@ -17,10 +16,16 @@ from decidia.core.validation import Severity, ValidationIssue
 from decidia.models import CriterionKind, DecisionProject, Direction
 from decidia.ui.context import AppContext
 from decidia.ui.text import format_fixed, format_number
-from decidia.ui.widgets.common import FilledCellDelegate, configure_table
+from decidia.ui.widgets.common import (
+    HEADER_RIGHT,
+    ColumnFitter,
+    FilledCellDelegate,
+    configure_table,
+)
 
 STATE_ROLE = Qt.ItemDataRole.UserRole + 1
 _ERROR, _WARNING = "error", "warning"
+_COLUMN_WIDTH = 90
 
 
 class CellDelegate(FilledCellDelegate):
@@ -67,17 +72,19 @@ class MatrixGrid(QTableWidget):
     def __init__(self, context: AppContext) -> None:
         super().__init__()
         self._context = context
+        self.setObjectName("MatrixGrid")
         self._alternatives: list[str] = []
         self._criteria: list[str] = []
         self._updating = False
         configure_table(self, 40, editable=True)
         self.verticalHeader().setVisible(True)
         self.verticalHeader().setMinimumWidth(168)
-        self.horizontalHeader().setFixedHeight(64)
-        self.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.horizontalHeader().setFixedHeight(76)
+        self.horizontalHeader().setDefaultAlignment(HEADER_RIGHT)
         self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
         self.setSelectionMode(QAbstractItemView.SelectionMode.ContiguousSelection)
         self.setItemDelegate(CellDelegate(context, self))
+        ColumnFitter(self, _COLUMN_WIDTH)
         self.itemChanged.connect(self._on_changed)
 
     def load(self, project: DecisionProject, issues: tuple[ValidationIssue, ...]) -> None:

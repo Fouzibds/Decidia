@@ -7,9 +7,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
     QHBoxLayout,
-    QHeaderView,
     QLabel,
-    QPushButton,
     QSpinBox,
     QTableWidget,
     QTableWidgetItem,
@@ -34,18 +32,25 @@ from decidia.ui.text import format_fixed, format_number, parse_french, pluralize
 from decidia.ui.widgets.common import (
     Badge,
     Card,
+    ColumnFitter,
     Gauge,
     InfoNote,
     Segmented,
     button,
     clear_layout,
     configure_table,
+    elided_label,
     label,
+    pad_spin,
 )
 from decidia.ui.widgets.pairwise_editor import PairwiseEditor
 
 _ID, _NAME, _UNIT, _SENSE, _KIND, _MIN, _MAX, _WEIGHT, _ACTIONS = range(9)
 _SUM_TOLERANCE = 1e-6
+_NAME_WIDTH = 124
+_SIDE_WIDTH = 256
+_SEGMENT_WIDTH = 58
+_LEGEND_NAME_WIDTH = 124
 _METHOD_NAMES = {
     WeightingMethod.DIRECT: "Saisie directe",
     WeightingMethod.AHP: "AHP",
@@ -92,24 +97,24 @@ class CriteriaScreen(StepScreen):
             ["ID", "Critère", "Unité", "Sens", "Type", "Min", "Max", "Poids", ""]
         )
         for column, width in (
-            (_ID, 52),
-            (_UNIT, 90),
-            (_SENSE, 128),
-            (_KIND, 144),
-            (_MIN, 72),
-            (_MAX, 72),
-            (_WEIGHT, 110),
+            (_ID, 56),
+            (_UNIT, 96),
+            (_SENSE, 136),
+            (_KIND, 128),
+            (_MIN, 60),
+            (_MAX, 60),
+            (_WEIGHT, 92),
             (_ACTIONS, 44),
         ):
             self.table.setColumnWidth(column, width)
-        self.table.horizontalHeader().setSectionResizeMode(_NAME, QHeaderView.ResizeMode.Stretch)
+        ColumnFitter(self.table, _NAME_WIDTH, _NAME)
         self.table.setMinimumHeight(360)
         self.table.itemChanged.connect(self._on_item_changed)
         card.body.addWidget(self.table, 1)
         layout.addWidget(card, 1)
 
         side = Card(padding=16, spacing=12)
-        side.setFixedWidth(296)
+        side.setFixedWidth(_SIDE_WIDTH)
         head = QHBoxLayout()
         head.addWidget(label("Somme des poids", "h2"))
         head.addStretch(1)
@@ -341,7 +346,7 @@ class CriteriaScreen(StepScreen):
         for item in toggle.buttons.values():
             item.setChecked(False)
             item.setProperty("size", "sm")
-            item.setMinimumWidth(50)
+            item.setFixedWidth(_SEGMENT_WIDTH)
         toggle._group.setExclusive(False)  # noqa: SLF001
         if criterion.direction is not None:
             toggle.buttons[criterion.direction.value].setChecked(True)
@@ -372,8 +377,9 @@ class CriteriaScreen(StepScreen):
         return self._centered(combo)
 
     def _weight_cell(self, criterion: Criterion, weight: float) -> QWidget:
-        spin = QDoubleSpinBox()
+        spin = pad_spin(QDoubleSpinBox())
         spin.setObjectName(f"weight-{criterion.id}")
+        spin.setMinimumWidth(60)
         spin.setRange(-10, 10)
         spin.setDecimals(3)
         spin.setSingleStep(0.05)
@@ -395,14 +401,16 @@ class CriteriaScreen(StepScreen):
         layout.addWidget(widget)
         return holder
 
-    def _remove_cell(self, criterion: Criterion) -> QPushButton:
-        return button(
-            self.context,
-            "",
-            "icon",
-            "trash-2",
-            on_click=lambda: self._remove(criterion),
-            tooltip="Supprimer",
+    def _remove_cell(self, criterion: Criterion) -> QWidget:
+        return self._centered(
+            button(
+                self.context,
+                "",
+                "icon",
+                "trash-2",
+                on_click=lambda: self._remove(criterion),
+                tooltip="Supprimer",
+            )
         )
 
     # Mise à jour
@@ -459,8 +467,7 @@ class CriteriaScreen(StepScreen):
         ordered = sorted(project.criteria, key=lambda item: -weight_set.weights[item.id])
         for item in ordered:
             row = QHBoxLayout()
-            name = label(item.name, "small")
-            name.setFixedWidth(112)
+            name = elided_label(item.name, _LEGEND_NAME_WIDTH, "small")
             gauge = Gauge(self.context, 6)
             gauge.set_value(weight_set.weights[item.id], 1.0)
             value = label(format_fixed(weight_set.weights[item.id]), "small")
@@ -510,7 +517,7 @@ class CriteriaScreen(StepScreen):
         self.cr_pairs.setText(f"Revoyez : {', '.join(pairs)}" if pairs else "")
         for item in project.criteria:
             row = QHBoxLayout()
-            name = label(item.name, "small")
+            name = elided_label(item.name, _LEGEND_NAME_WIDTH, "small")
             gauge = Gauge(self.context, 6)
             gauge.set_value(result.weights[item.id], 1.0)
             row.addWidget(name)
@@ -525,7 +532,7 @@ class CriteriaScreen(StepScreen):
         self._rank_spins = {}
         for index, item in enumerate(criteria):
             row = QHBoxLayout()
-            spin = QSpinBox()
+            spin = pad_spin(QSpinBox())
             spin.setRange(1, max(len(criteria), 1))
             spin.setValue(index + 1)
             spin.setFixedWidth(90)

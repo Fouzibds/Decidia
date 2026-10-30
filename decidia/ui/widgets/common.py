@@ -5,10 +5,11 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Sequence
 
 import matplotlib
-from PySide6.QtCore import QEvent, QModelIndex, Qt, Signal
+from PySide6.QtCore import QEvent, QModelIndex, QObject, Qt, Signal
 from PySide6.QtGui import QColor, QMouseEvent, QPainter
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QAbstractSpinBox,
     QButtonGroup,
     QFrame,
     QHBoxLayout,
@@ -34,6 +35,14 @@ from decidia.ui.theme.manager import ThemeManager
 matplotlib.rcParams["font.family"] = ["Segoe UI", "DejaVu Sans"]
 matplotlib.rcParams["svg.fonttype"] = "none"
 
+_CELL_PADDING = 15
+RESULT_COLUMN_WIDTH = 96
+# Les en-têtes longs passent sur deux lignes ; Qt range ce drapeau de texte avec l'alignement.
+_HEADER_FLAGS = Qt.AlignmentFlag.AlignVCenter.value | Qt.TextFlag.TextWordWrap.value
+HEADER_LEFT = Qt.AlignmentFlag(Qt.AlignmentFlag.AlignLeft.value | _HEADER_FLAGS)
+HEADER_RIGHT = Qt.AlignmentFlag(Qt.AlignmentFlag.AlignRight.value | _HEADER_FLAGS)
+HEADER_CENTER = Qt.AlignmentFlag(Qt.AlignmentFlag.AlignHCenter.value | _HEADER_FLAGS)
+_SPIN_TEXT_MARGIN = 8
 _ICON_TOKENS = {
     "primary": "color.text.on-accent",
     "danger": "color.text.on-danger",
@@ -91,6 +100,24 @@ def label(text: str = "", kind: str | None = None, wrap: bool = False) -> QLabel
         widget.setProperty("type", kind)
     widget.setWordWrap(wrap)
     widget.setTextFormat(Qt.TextFormat.PlainText)
+    return widget
+
+
+def pad_spin(widget: QAbstractSpinBox) -> QAbstractSpinBox:
+    """Décolle le texte du bord : Qt ignore le ``padding`` QSS d'un champ numérique."""
+    widget.lineEdit().setTextMargins(_SPIN_TEXT_MARGIN, 0, 0, 0)
+    return widget
+
+
+def elided_label(text: str, width: int, kind: str | None = None) -> QLabel:
+    """Crée un libellé de largeur fixe, abrégé si besoin : le texte entier reste en infobulle."""
+    widget = label(text, kind)
+    widget.ensurePolished()
+    widget.setText(
+        widget.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, width)
+    )
+    widget.setToolTip(text)
+    widget.setFixedWidth(width)
     return widget
 
 
@@ -324,7 +351,10 @@ class Gauge(QWidget):
         self._token = "color.text.primary"
         self.setFixedHeight(height + 6)
         self._bar = height
-        context.theme.changed.connect(lambda _: self.update())
+        context.theme.changed.connect(self._on_theme_changed)
+
+    def _on_theme_changed(self, _theme: str) -> None:
+        self.update()
 
     def set_value(
         self,
@@ -424,7 +454,16 @@ class ClickableCard(QFrame):
         super().mouseReleaseEvent(event)
 
 
-class FilledCellDelegate(QStyledItemDelegate):
+class TableDelegate(QStyledItemDelegate):
+    """Donne toute la cellule aux contrôles : le QSS leur retirerait la marge du texte."""
+
+    def updateEditorGeometry(  # noqa: N802 - nom imposé par Qt
+        self, editor: QWidget, option: QStyleOptionViewItem, index: QModelIndex
+    ) -> None:
+        editor.setGeometry(option.rect)
+
+
+class FilledCellDelegate(TableDelegate):
     """Dessine fond et texte d'une cellule : le QSS des tableaux ignorerait ces rôles."""
 
     def paint(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
@@ -438,11 +477,55 @@ class FilledCellDelegate(QStyledItemDelegate):
         if ink is not None:
             painter.setPen(ink.color())
         painter.drawText(
-            option.rect.adjusted(4, 0, -4, 0),
+            option.rect.adjusted(_CELL_PADDING, 0, -_CELL_PADDING, 0),
             index.data(Qt.ItemDataRole.TextAlignmentRole) or Qt.AlignmentFlag.AlignCenter,
             str(index.data(Qt.ItemDataRole.DisplayRole) or ""),
         )
         painter.restore()
+
+
+class ColumnFitter(QObject):
+    """Étire les colonnes tant qu'elles restent lisibles, sinon fait défiler le tableau."""
+
+    def __init__(
+        self, table: QTableWidget, minimum: int, stretch_column: int | None = None
+    ) -> None:
+        super().__init__(table)
+        self._table = table
+        self._minimum = minimum
+        self._stretch_column = stretch_column
+        table.viewport().installEventFilter(self)
+        table.model().columnsInserted.connect(lambda *_: self.apply())
+        table.model().columnsRemoved.connect(lambda *_: self.apply())
+        self.apply()
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802 - nom imposé par Qt
+        if event.type() == QEvent.Type.Resize:
+            self.apply()
+        return False
+
+    def apply(self) -> None:
+        """Choisit le mode de redimensionnement selon la place disponible."""
+        table = self._table
+        header = table.horizontalHeader()
+        room = table.viewport().width()
+        if self._stretch_column is None:
+            columns = range(table.columnCount())
+            fits = room >= table.columnCount() * self._minimum
+        else:
+            columns = (self._stretch_column,)
+            others = sum(
+                table.columnWidth(column)
+                for column in range(table.columnCount())
+                if column != self._stretch_column
+            )
+            fits = room - others >= self._minimum
+        for column in columns:
+            if fits:
+                header.setSectionResizeMode(column, QHeaderView.ResizeMode.Stretch)
+            else:
+                header.setSectionResizeMode(column, QHeaderView.ResizeMode.Interactive)
+                table.setColumnWidth(column, self._minimum)
 
 
 def scroll(content: QWidget) -> QScrollArea:
@@ -466,7 +549,8 @@ def configure_table(table: QTableWidget, row_height: int = 44, editable: bool = 
     header = table.horizontalHeader()
     header.setHighlightSections(False)
     header.setFixedHeight(40)
-    header.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+    header.setDefaultAlignment(HEADER_LEFT)
+    table.setItemDelegate(TableDelegate(table))
     table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
     table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
     if not editable:
@@ -488,7 +572,8 @@ def result_table(data: ResultTable, height_for_rows: bool = True) -> QTableWidge
             item = QTableWidgetItem(text)
             item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             table.setItem(row, column, item)
-    table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+    table.horizontalHeader().setDefaultAlignment(HEADER_RIGHT)
+    ColumnFitter(table, RESULT_COLUMN_WIDTH)
     if height_for_rows:
         table.setFixedHeight(46 + 30 * max(len(data.rows), 1))
     return table

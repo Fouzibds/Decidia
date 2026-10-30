@@ -41,6 +41,7 @@ from decidia.ui.widgets.common import (
     button,
     clear_layout,
     label,
+    pad_spin,
 )
 from decidia.ui.widgets.pairwise_editor import PairwiseEditor
 
@@ -151,7 +152,9 @@ class MethodCard(QFrame):
             for spec in method.parameters:
                 control = self._control(spec)
                 self.controls[spec.key] = control
-                grid.addWidget(Field(spec.label, control, spec.help))
+                grid.addWidget(
+                    Field(spec.label, control, spec.help), 1, Qt.AlignmentFlag.AlignTop
+                )
             layout.addLayout(grid)
         self.comparisons_button = None
         if method.uses_alternative_comparisons:
@@ -182,7 +185,7 @@ class MethodCard(QFrame):
                 combo.addItem(text, value)
             combo.currentIndexChanged.connect(lambda _: self._save())
             return combo
-        spin = QDoubleSpinBox()
+        spin = pad_spin(QDoubleSpinBox())
         spin.setDecimals(2)
         spin.setSingleStep(0.05)
         spin.setRange(spec.minimum or 0.0, spec.maximum or 1.0)
